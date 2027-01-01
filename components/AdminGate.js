@@ -51,9 +51,11 @@ function SetupCheck() {
   if (!h) return null;
   const todo = [];
   if (!h.firebaseWebConfig) todo.push('NEXT_PUBLIC_FIREBASE_API_KEY and NEXT_PUBLIC_FIREBASE_PROJECT_ID are missing in Vercel (the shop cannot read products).');
-  if (!h.imgbbKey) todo.push('IMGBB_API_KEY is missing in Vercel, so photo upload will fail. Add it, then Redeploy.');
   if (h.ordersCanBeSaved === false) todo.push(`ORDERS ARE FAILING: ${h.ordersProblem}`);
-  if (!h.metaPixel) todo.push('NEXT_PUBLIC_META_PIXEL_ID is missing, so Meta Pixel is off.');
+  // Optional features are NOT errors — keep them out of the warning list (Admin > Connections explains how to turn them on).
+  const optional = [];
+  if (!h.imgbbKey) optional.push('photo upload (IMGBB_API_KEY)');
+  if (!h.metaPixel) optional.push('Meta Pixel (NEXT_PUBLIC_META_PIXEL_ID)');
   const fine = !todo.length;
   return (
     <div className={`mb-4 flex flex-wrap items-start gap-2.5 rounded-xl border p-3 text-sm ${fine ? 'border-line bg-surface' : 'border-saffron/60 bg-saffron/10'}`}>
@@ -61,7 +63,7 @@ function SetupCheck() {
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{fine ? 'Setup looks fine' : `Setup check: ${todo.length} thing${todo.length === 1 ? '' : 's'} to fix`}</p>
         {fine ? (
-          <p className="text-xs text-dim">{h.totalProducts} product{h.totalProducts === 1 ? '' : 's'} in the shop · {h.firebaseAdminKey ? 'server key OK' : 'server key missing (admin tools need it)'}</p>
+          <p className="text-xs text-dim">{h.totalProducts} product{h.totalProducts === 1 ? '' : 's'} in the shop · {h.firebaseAdminKey ? 'server key OK' : 'server key missing (admin tools need it)'}{optional.length ? ` · Optional features off: ${optional.join(', ')}` : ''}</p>
         ) : (
           <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-dim">{todo.map((t) => <li key={t}>{t}</li>)}</ul>
         )}

@@ -36,6 +36,12 @@ Quran, Hadith, songs, reels aur free tools — Live TV aur Movies system ab nahi
 
 ---
 
+## v64 — Dashboard fix + regional RTDB auto-detection
+
+Dashboard ab kabhi blank / red error nahi dikhati; regional Firebase Realtime Database URL apne aap detect ho jati hai aur optional keys (GitHub, ImgBB, Gemini, Meta) ko clear setup guide ke saath dikhaya jata hai. Details: [UPGRADE-v64.md](UPGRADE-v64.md).
+
+---
+
 ## v63 — 504-free Admin, Connections, Dashboard & Analytics
 
 Connections tests ab parallel aur time-bound hain; Dashboard, Traffic, Analytics aur baqi admin

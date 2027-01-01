@@ -24,6 +24,8 @@ const mocks = {
     export const adminReady = () => true;
     export const adminDb = () => { throw new Error('Firestore must not be touched when its quota breaker is open'); };
     export const rtdbUrl = () => 'https://private-db.example';
+    export const rtdbUrlDiagnostics = () => ({ configured: 'https://private-db.example', active: 'https://private-db.example', switched: false, discovered: false });
+    export const ensureRtdbUrl = async () => 'https://private-db.example';
     export const adminRtdb = () => globalThis.__securityTest.db;
     export const adminApp = () => ({});
     export const adminTimed = (fn) => Promise.resolve().then(fn);

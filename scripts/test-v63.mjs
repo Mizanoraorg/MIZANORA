@@ -43,10 +43,10 @@ state.db = {
     const obj = {
       path,
       orderByChild() { return this; }, orderByKey() { return this; },
-      endBefore() { return this; }, endAt() { return this; }, limitToFirst() { return this; }, limitToLast() { return this; },
+      startAt() { this._ranged = true; return this; }, endBefore() { return this; }, endAt() { return this; }, limitToFirst() { return this; }, limitToLast() { return this; },
       async get() {
         if (state.hangDb) return hangForever();
-        const v = state.rtdb.get(path) ?? (path.startsWith('stats/') || path.startsWith('an/') ? { views: 2, uv: 1, new: 1 } : null);
+        const v = state.rtdb.get(path) ?? (path.startsWith('stats/') && this._ranged ? { '2026-12-31': { views: 2, uv: 1, new: 1, '00': 2 }, '2026-12-31T12': { v: 2 } } : path.startsWith('stats/') || path.startsWith('an/') ? { views: 2, uv: 1, new: 1 } : null);
         return { val: () => v, forEach: (fn) => Object.entries(v && typeof v === 'object' ? v : {}).forEach(([key, val]) => fn({ key, val: () => val })) };
       },
       async set(v) { if (state.hangDb) return hangForever(); state.rtdb.set(path, v); },
@@ -163,26 +163,39 @@ const req = (body, auth = 'Bearer owner') => new Request('https://example.com/ap
   assert.equal(j.github.ok, true);
 }
 
-// 5. Analytics: all RTDB reads hang -> 503 JSON with a clear message (never 504 / no crash).
+// 5. Analytics: all RTDB reads hang -> renderable zero-filled dashboard (200) with warning, never 504.
 {
   state.hangDb = true;
   const t = Date.now();
   const res = await analytics(req({ days: 14 }));
   const j = await res.json();
-  assert.equal(res.status, 503);
-  assert.equal(j.ok, false);
-  assert.match(j.error, /not responding|Connections/);
+  assert.equal(res.status, 200);
+  assert.equal(j.ok, true);
+  assert.equal(j.partial, true);
+  assert.equal(j.series.length, 14);
+  assert.equal(j.hours.length, 24);
+  assert.ok(j.totals && typeof j.totals.views === 'number');
+  assert.match(j.note, /Connections/);
   assert.ok(Date.now() - t < 2500);
   state.hangDb = false;
 }
+{
+  const res = await analytics(req({ days: 14 }));
+  const j = await res.json();
+  assert.equal(j.ok, true);
+  assert.equal(j.partial, undefined);
+  assert.equal(j.series.length, 14);
+  assert.equal(j.hours.length, 24);
+}
 
-// 6. Traffic: hanging reads return a clear JSON error; partial failure keeps the report usable.
+// 6. Traffic: hanging reads still render the page with a note; healthy reads keep the full report.
 {
   state.hangDb = true;
   const res = await traffic(req({ days: 14 }));
   const j = await res.json();
-  assert.equal(j.ok, false);
-  assert.match(j.error, /not responding|Connections/);
+  assert.equal(j.ok, true);
+  assert.equal(j.partial, true);
+  assert.match(j.note, /Connections/);
   state.hangDb = false;
 }
 {
@@ -212,6 +225,12 @@ const req = (body, auth = 'Bearer owner') => new Request('https://example.com/ap
   const health = fs.readFileSync(path.join(root, 'app/api/health/route.js'), 'utf8');
   assert.match(health, /maxDuration = 20/, 'health needs maxDuration');
   assert.match(health, /deadline\(/, 'health needs bounded reads');
+  const fbAdmin = fs.readFileSync(path.join(root, 'lib/firebase-admin.js'), 'utf8');
+  assert.match(fbAdmin, /ensureRtdbUrl/, 'regional RTDB host discovery needed');
+  assert.match(fbAdmin, /firebasedatabase\.app/, 'regional RTDB hosts needed');
+  const connPage = fs.readFileSync(path.join(root, 'app/admin/connections/page.js'), 'utf8');
+  assert.match(connPage, /Optional features/, 'optional keys must be explained');
+  assert.match(connPage, /rtdbDiagnostics/, 'regional URL switch must be surfaced');
   const clientFiles = [
     'app/admin/ads/page.js', 'app/admin/ai/page.js', 'app/admin/archive/page.js', 'app/admin/assistant/page.js',
     'app/admin/connections/page.js', 'app/admin/control/page.js', 'app/admin/data/page.js', 'app/admin/deals/page.js',
@@ -223,6 +242,35 @@ const req = (body, auth = 'Bearer owner') => new Request('https://example.com/ap
     const src = fs.readFileSync(path.join(root, rel), 'utf8');
     assert.match(src, /adminFetch/, `${rel} must use adminFetch`);
     assert.doesNotMatch(src, /(?:^|[^a-zA-Z])fetch\(\s*['"`]\/api\/admin\//, `${rel} has an unbounded /api/admin fetch`);
+  }
+}
+
+
+// 8. Real regional RTDB host discovery (the exact misconfiguration in the user's deployment).
+{
+  const { ensureRtdbUrl, rtdbUrl, rtdbUrlDiagnostics } = await import('../lib/firebase-admin.js');
+  const prev = {
+    url: process.env.FIREBASE_DATABASE_URL,
+    pub: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
+    pid: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    fetch: globalThis.fetch,
+  };
+  process.env.FIREBASE_DATABASE_URL = 'https://mizanora-market-default-rtdb.firebaseio.com';
+  delete process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL;
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = 'mizanora-market';
+  globalThis.fetch = async (url, init) => {
+    const s = String(url);
+    if (s.includes('firebaseio.com')) return new Response('not found', { status: 404 });
+    if (s.includes('asia-southeast1.firebasedatabase.app')) return new Response('null', { status: 200 });
+    return hangForever(init?.signal);
+  };
+  const found = await ensureRtdbUrl();
+  assert.equal(found, 'https://mizanora-market-default-rtdb.asia-southeast1.firebasedatabase.app');
+  assert.equal(rtdbUrl(), found);
+  assert.equal(rtdbUrlDiagnostics().switched, true);
+  globalThis.fetch = prev.fetch;
+  for (const [k, v] of [['FIREBASE_DATABASE_URL', prev.url], ['NEXT_PUBLIC_FIREBASE_DATABASE_URL', prev.pub], ['NEXT_PUBLIC_FIREBASE_PROJECT_ID', prev.pid]]) {
+    if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
 }
 

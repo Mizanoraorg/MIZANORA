@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyAdmin } from '@/lib/adminAuth';
-import { adminDb, adminReady, adminRtdb, rtdbUrl } from '@/lib/firebase-admin';
+import { adminDb, adminReady, adminRtdb, rtdbUrl, ensureRtdbUrl, rtdbUrlDiagnostics } from '@/lib/firebase-admin';
 import { rtdbOn, rtdbPublicGet } from '@/lib/rtdb';
 import { restReady, restListPage } from '@/lib/firestore-rest';
 import { ghReady, ghInfo, ghTest } from '@/lib/github';
@@ -52,6 +52,8 @@ export async function POST(req) {
   const a = await verifyAdmin(req);
   if (!a.ok) return json({ ok: false, error: a.error }, a.status);
 
+  // Verify / auto-discover the real RTDB host (regional projects use *.firebasedatabase.app).
+  await ensureRtdbUrl();
   const d = deadline(16000); // hard overall ceiling: every probe is capped by both its own limit and this
   const quotaOpen = quotaTripped();
   const quotaMsg = 'Firestore free quota appears exhausted. The shop serves deployed archive files; eligible COD orders use the private Realtime Database backup. Do not keep retrying Firestore; wait for its quota reset and check Admin > Dashboard for backup orders.';
@@ -111,12 +113,15 @@ export async function POST(req) {
   }
 
   if (!rtdbSdk.ok && !rtdbOn()) {
-    rtdbSdk.error = 'The Realtime Database is not configured. Create it in Firebase Console > Build > Realtime Database, then set FIREBASE_DATABASE_URL if its address is not https://PROJECT-default-rtdb.firebaseio.com and redeploy.';
+    rtdbSdk.error = 'The Realtime Database is unreachable with the current URL. Create it in Firebase Console > Build > Realtime Database if needed, copy the exact database URL from the console (usually *.firebasedatabase.app), put it in Vercel as FIREBASE_DATABASE_URL and NEXT_PUBLIC_FIREBASE_DATABASE_URL, then Redeploy.';
+  }
+  if (!rtdbSdk.ok && rtdbOn() && !rtdbSdk.fix) {
+    rtdbSdk.fix = 'Copy the exact Realtime Database URL from Firebase Console > Realtime Database (new projects use *.firebasedatabase.app, not *.firebaseio.com), set FIREBASE_DATABASE_URL and NEXT_PUBLIC_FIREBASE_DATABASE_URL in Vercel, publish database.rules.json, then Redeploy.';
   }
   if (!rtdbRest.ok && rtdbUrl()) {
     rtdbRest.fix = /401|403|permission/i.test(rtdbRest.error || '')
       ? 'Publish database.rules.json in Firebase Console > Realtime Database > Rules (only siteStatus is public; stats and presence are server-only).'
-      : 'If the database address is not https://PROJECT-default-rtdb.firebaseio.com, put the real one in FIREBASE_DATABASE_URL and NEXT_PUBLIC_FIREBASE_DATABASE_URL and redeploy.';
+      : 'Your Realtime Database address is probably wrong. Copy the exact URL from Firebase Console > Realtime Database (it usually ends in .firebasedatabase.app for new projects, NOT .firebaseio.com) and set it in Vercel as FIREBASE_DATABASE_URL and NEXT_PUBLIC_FIREBASE_DATABASE_URL, then Redeploy.';
   }
   if (!github.ok && !ghReady()) {
     github.error = 'GITHUB_TOKEN and GITHUB_REPO are not set in Vercel. Without them the CSV import can still save to Firebase, and Admin > Archive can only download files for you to upload by hand (data/catalog).';
@@ -133,6 +138,7 @@ export async function POST(req) {
     adminKey: adminReady(),
     databaseUrl: rtdbUrl(),
     databaseUrlFromEnv: Boolean(p.FIREBASE_DATABASE_URL || p.NEXT_PUBLIC_FIREBASE_DATABASE_URL),
+    rtdbDiagnostics: rtdbUrlDiagnostics(),
     github: { ...ghInfo(), ready: ghReady() },
     imgbb: Boolean(p.IMGBB_API_KEY),
     gemini: Boolean(p.GEMINI_API_KEY),
