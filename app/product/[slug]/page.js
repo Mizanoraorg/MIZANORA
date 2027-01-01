@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Banknote, Headphones, ShieldCheck, Truck } from 'lucide-react';
 import { SITE, absUrl } from '@/lib/config';
+import { productJsonLd } from '@/lib/productSchema';
 import { getProduct, getProducts } from '@/lib/products';
 import { formatPKR, discountPct, slugify } from '@/lib/format';
 import { pageMeta, breadcrumbJsonLd } from '@/lib/seo';
@@ -68,39 +69,8 @@ export default async function ProductPage({ params }) {
   const reviews = await getReviews(p.id);
   const avg = reviews.length ? reviews.reduce((t, r) => t + r.rating, 0) / reviews.length : 0;
 
-  const productLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${url}#product`,
-    name: p.name,
-    description: p.description || p.name,
-    image: p.images.length ? p.images : [absUrl('/img/hero-banner.jpg')],
-    sku: p.slug,
-    category: p.categories.length ? p.categories.join(' > ') : undefined,
-    brand: { '@type': 'Brand', name: p.brand || SITE.name },
-    ...(p.specs.length ? { additionalProperty: p.specs.slice(0, 20).map((x) => ({ '@type': 'PropertyValue', name: x.k, value: x.v })) } : {}),
-    ...(p.options.find((o) => /colou?r/i.test(o.name)) ? { color: p.options.find((o) => /colou?r/i.test(o.name)).values.join(', ') } : {}),
-    ...(p.options.find((o) => /size/i.test(o.name)) ? { size: p.options.find((o) => /size/i.test(o.name)).values.join(', ') } : {}),
-    ...(reviews.length ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: avg.toFixed(1), reviewCount: reviews.length }, review: reviews.slice(0, 10).map((r) => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 }, reviewBody: r.text })) } : {}),
-    ...(videos.some((v) => v.type === 'youtube') ? { subjectOf: videos.filter((v) => v.type === 'youtube').map((v) => ({ '@type': 'VideoObject', name: `${p.name} video`, description: p.description || p.name, thumbnailUrl: v.thumb, uploadDate: new Date(p.updatedAt || p.createdAt || Date.now()).toISOString(), embedUrl: `https://www.youtube.com/embed/${v.id}`, contentUrl: v.url })) } : {}),
-    offers: {
-      '@type': 'Offer',
-      url,
-      priceCurrency: 'PKR',
-      price: String(p.price),
-      availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@type': 'Organization', name: SITE.name },
-      shippingDetails: {
-        '@type': 'OfferShippingDetails',
-        shippingRate: { '@type': 'MonetaryAmount', value: String(SITE.shippingFee), currency: 'PKR' },
-        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PK' },
-        deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 2, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 7, unitCode: 'DAY' } },
-      },
-      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'PK', url: absUrl('/returns') },
-    },
-  };
-
+  // v67: strict Google Product snippets / Merchant listings JSON-LD (valid name, sku, return policy).
+  const productLd = productJsonLd(p, { reviews, videos });
   return (
     <>
       <div className="mx-auto max-w-7xl px-3 pt-6 sm:px-4">
