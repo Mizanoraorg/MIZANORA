@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { adminRtdb } from '@/lib/firebase-admin';
+import { adminRtdb, ensureRtdbUrl } from '@/lib/firebase-admin';
 import { bump, dayKey, hourKey, rtdbOn } from '@/lib/rtdb';
 import { pageKey } from '@/lib/track';
 import { limitRequest } from '@/lib/requestRate';
@@ -38,6 +38,7 @@ const device = (v) => devices.has(v) ? v : 'desktop';
 const source = (v) => sources.has(v) ? v : 'other';
 
 export async function POST(req) {
+  await ensureRtdbUrl(); // cached after first call; routes telemetry to the real regional RTDB host
   if (!rtdbOn()) return json({ ok: false, error: 'Tracking is unavailable.' }, 503);
   const origin = req.headers.get('origin');
   if (req.headers.get('sec-fetch-site') === 'cross-site' || (origin && (() => { try { return new URL(origin).host !== new URL(req.url).host; } catch { return true; } })())) {

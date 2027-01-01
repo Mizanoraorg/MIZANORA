@@ -72,15 +72,23 @@ export default function Connections() {
     ['App id', c.appId],
     ['Server key (FIREBASE_SERVICE_ACCOUNT / CLIENT_EMAIL + PRIVATE_KEY)', c.adminKey],
     ['Admin UID (ADMIN_UID)', c.adminUid],
-    ['Legacy rules probe (ADMIN_RULES_FALLBACK)', c.adminRulesFallback],
+    ['Legacy rules probe (ADMIN_RULES_FALLBACK)', c.adminRulesFallback, '', true],
     ['Realtime Database address', c.databaseUrl, c.databaseUrlFromEnv ? 'from env' : 'derived from project id'],
-    ['GitHub token (GITHUB_TOKEN) + repo (GITHUB_REPO)', c.github.ready, c.github.repo || ''],
-    ['Photo upload key (IMGBB_API_KEY)', c.imgbb],
-    ['AI key (GEMINI_API_KEY)', c.gemini],
-    ['Meta Pixel id', c.metaPixel],
-    ['Meta conversions API token', c.metaCapi],
-    ['Site URL', c.siteUrl],
+    ['GitHub token (GITHUB_TOKEN) + repo (GITHUB_REPO)', c.github.ready, c.github.repo || '', true],
+    ['Photo upload key (IMGBB_API_KEY)', c.imgbb, '', true],
+    ['AI key (GEMINI_API_KEY)', c.gemini, '', true],
+    ['Meta Pixel id', c.metaPixel, '', true],
+    ['Meta conversions API token', c.metaCapi, '', true],
+    ['Site URL', c.siteUrl, '', true],
   ];
+  // Optional keys are features, not errors. Show exactly what each one unlocks and where to get it.
+  const optional = c && [
+    ['GITHUB_TOKEN', c.github.ready, 'Commit big CSV imports and Admin > Archive snapshots into this repository (50,000+ products without using the Firestore quota).', 'github.com/settings/personal-access-tokens > New token > this repository > Contents: Read and write. Keep GITHUB_REPO as owner/name.'],
+    ['IMGBB_API_KEY', c.imgbb, 'Upload product photos from Admin > Products / Images.', 'api.imgbb.com > Get API key (free), paste into Vercel and Redeploy.'],
+    ['GEMINI_API_KEY', c.gemini, 'AI product search and AI Manager tasks.', 'aistudio.google.com > Get API key, paste into Vercel and Redeploy.'],
+    ['NEXT_PUBLIC_META_PIXEL_ID', c.metaPixel, 'Meta/Facebook visitor pixel on the shop.', 'Meta Events Manager > Settings > Pixel ID, paste into Vercel and Redeploy.'],
+    ['META_CAPI_TOKEN', c.metaCapi, 'Server-side Meta Conversions API for more accurate order events.', 'Meta Events Manager > Conversions API > Generate access token, paste into Vercel and Redeploy.'],
+  ].filter(([, on]) => !on);
 
   return (
     <div className="min-w-0 space-y-4">
@@ -95,6 +103,8 @@ export default function Connections() {
       </div>
 
       {err && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-700">{err}</p>}
+      {d?.config?.rtdbDiagnostics?.switched && <p role="status" className="rounded-xl border border-saffron/50 bg-saffron/10 p-3 text-sm text-[#7A5100]"><b>Realtime Database host auto-detected:</b> your Vercel URL (<code>{d.config.rtdbDiagnostics.configured}</code>) did not answer, so this deployment is using <code>{d.config.rtdbDiagnostics.active}</code>. For a permanent fix, copy that exact URL from Firebase Console &gt; Realtime Database into <b>FIREBASE_DATABASE_URL</b> and <b>NEXT_PUBLIC_FIREBASE_DATABASE_URL</b> in Vercel and Redeploy.</p>}
+
       {d?.quotaMessage && <p role="alert" className="rounded-xl border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">{d.quotaMessage}</p>}
       {d && !d.config.adminUid && !d.config.adminEmails && !d.config.adminRulesFallback && <p role="alert" className="rounded-xl border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">Admin login ke liye ADMIN_UID (recommended) ya NEXT_PUBLIC_ADMIN_EMAIL Vercel mein set karein. Warna verified admin check fail-closed hai; Firestore orders read karke access nahin diya jayega.</p>}
 
@@ -151,16 +161,16 @@ export default function Connections() {
         <h2 className="mb-2 text-base font-extrabold">Environment variables found on this deployment</h2>
         {!env ? <p className="text-sm text-dim">Testing...</p> : (
           <ul className="grid gap-1.5 sm:grid-cols-2">
-            {env.map(([label, val, note]) => {
+            {env.map(([label, val, note, optionalKey]) => {
               const on = typeof val === 'boolean' ? val : Boolean(val);
               const raw = String(val);
               const hidden = ['NEXT_PUBLIC_FIREBASE_API_KEY', 'IMGBB_API_KEY', 'GEMINI_API_KEY', 'META_CAPI_TOKEN'];
               const shown = typeof val === 'boolean' ? (val ? 'set' : 'missing') : (hidden.includes(label) ? (on ? 'set' : 'missing') : raw || 'missing');
               return (
                 <li key={label} className="flex items-center gap-2 rounded-lg bg-raised px-2.5 py-1.5 text-xs">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${on ? 'bg-emerald-500' : 'bg-red-400'}`} aria-hidden="true" />
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${on ? 'bg-emerald-500' : optionalKey ? 'bg-amber-400' : 'bg-red-400'}`} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-dim">{label}</span>
-                  <span className={`shrink-0 font-semibold ${on ? 'text-gold' : 'text-red-600'}`}>{shown}{note ? ` · ${note}` : ''}</span>
+                  <span className={`shrink-0 font-semibold ${on ? 'text-gold' : optionalKey ? 'text-[#7A5100]' : 'text-red-600'}`}>{shown}{note ? ` · ${note}` : ''}{!on && optionalKey ? ' · optional' : ''}</span>
                 </li>
               );
             })}
@@ -171,6 +181,22 @@ export default function Connections() {
           Never put secret values in GitHub or in a <code>NEXT_PUBLIC_</code> variable (those are visible to visitors).
         </p>
       </section>
+
+      {optional && optional.length > 0 && (
+        <section className="card !p-4">
+          <h2 className="text-base font-extrabold">Optional features you can switch on</h2>
+          <p className="mt-0.5 text-xs text-dim">These are <b>not errors</b> — the shop, orders, dashboard and analytics do not need them. Add any key in Vercel &gt; Settings &gt; Environment Variables and press <b>Redeploy</b>.</p>
+          <ul className="mt-3 space-y-2">
+            {optional.map(([name, , what, where]) => (
+              <li key={name} className="rounded-xl bg-raised p-3 text-xs">
+                <p className="font-bold text-gold"><code>{name}</code> — missing (optional)</p>
+                <p className="mt-1 text-dim"><b>What it unlocks:</b> {what}</p>
+                <p className="mt-1 text-dim"><b>How to get it:</b> {where}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

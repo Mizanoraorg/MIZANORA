@@ -12,7 +12,9 @@ const mocks = {
     ? { ok: true, uid: 'owner' } : { ok: false, status: 401, error: 'Please sign in.' };`,
   'mock-firebase-admin': `
     export const adminReady = () => true;
-    export const rtdbUrl = () => 'https://db.example';
+    export const rtdbUrl = () => globalThis.__v63?.url || 'https://db.example';
+    export const rtdbUrlDiagnostics = () => ({ configured: rtdbUrl(), active: rtdbUrl(), switched: false, discovered: false });
+    export const ensureRtdbUrl = async () => rtdbUrl();
     export const adminApp = () => ({});
     export const adminRtdb = () => globalThis.__v63.db;
     export const adminDb = () => globalThis.__v63.dbFirestore;
