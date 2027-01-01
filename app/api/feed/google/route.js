@@ -2,6 +2,7 @@ import { getProducts } from '@/lib/products';
 import { allCards } from '@/lib/catalogQuery';
 import { SITE, absUrl, shippingFor } from '@/lib/config';
 import { feedPage, feedHeaders, feedNote } from '@/lib/feedSplit';
+import { productSchemaSku, productSchemaMpn, productSchemaName, productSchemaDescription } from '@/lib/productSchema';
 
 // v61: the Google Merchant feed — a day is plenty and keeps ISR writes tiny (see lib/cachePolicy.js).
 export const revalidate = 86400;
@@ -47,11 +48,14 @@ export async function GET(req) {
   // 2000 items keep one part around 3 MB: comfortably below the platform's ~4.5 MB
   // response limit even after a future price/shipping field is added.
   const pg = feedPage(products.filter((p) => p.images[0] && p.price > 0), { page: sp.get('part') || sp.get('page'), size: sp.get('size') || 2000 });
-  const items = pg.items.map((p) => `
+  const items = pg.items.map((p) => {
+    const gid = productSchemaSku(p.slug);
+    const title = productSchemaName(p.name);
+    return `
     <item>
-      <g:id>${esc(p.slug)}</g:id>
-      <g:title>${esc(p.name.slice(0, 150))}</g:title>
-      <g:description>${esc((p.description || p.name).replace(/\s+/g, ' ').slice(0, 500))}</g:description>
+      <g:id>${esc(gid)}</g:id>
+      <g:title>${esc(title)}</g:title>
+      <g:description>${esc(productSchemaDescription(p.description, title).slice(0, 5000))}</g:description>
       <g:link>${esc(absUrl(`/product/${p.slug}`))}</g:link>
       <g:image_link>${esc(p.images[0])}</g:image_link>${p.images.slice(1, 5).map((u) => `
       <g:additional_image_link>${esc(u)}</g:additional_image_link>`).join('')}
@@ -62,7 +66,7 @@ export async function GET(req) {
       <g:sale_price_effective_date>${new Date().toISOString().slice(0, 19)}+00:00/${new Date(p.saleEndsAtMs).toISOString().slice(0, 19)}+00:00</g:sale_price_effective_date>` : ''}` : ''}
       <g:brand>${esc(SITE.name)}</g:brand>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:mpn>${esc(p.slug)}</g:mpn>
+      <g:mpn>${esc(productSchemaMpn(p.slug))}</g:mpn>
       <g:adult>no</g:adult>
       <g:custom_label_0>${esc(p.category || 'General')}</g:custom_label_0>
       <g:custom_label_1>${p.price <= 500 ? 'under-500' : p.price <= 1000 ? 'under-1000' : p.price <= 2000 ? 'under-2000' : p.price <= 5000 ? 'under-5000' : 'premium'}</g:custom_label_1>
@@ -71,7 +75,7 @@ export async function GET(req) {
       <g:gender>${gender(p)}</g:gender>
       <g:age_group>${/kid|child|baby/i.test(p.name) ? 'kids' : 'adult'}</g:age_group>` : ''}${(p.options.find((o) => /size/i.test(o.name)) || { values: [] }).values[0] && wearable(gcat(p)) ? `
       <g:size>${esc(p.options.find((o) => /size/i.test(o.name)).values[0])}</g:size>` : ''}
-      <g:item_group_id>${esc(p.slug)}</g:item_group_id>${p.category ? `
+      <g:item_group_id>${esc(gid)}</g:item_group_id>${p.category ? `
       <g:product_type>${esc(p.category)}</g:product_type>` : ''}${(p.options.find((o) => /colou?r/i.test(o.name)) || { values: [] }).values[0] ? `
       <g:color>${esc(p.options.find((o) => /colou?r/i.test(o.name)).values.slice(0, 3).join('/'))}</g:color>` : ''}
       <g:shipping>
@@ -79,7 +83,8 @@ export async function GET(req) {
         <g:service>Standard</g:service>
         <g:price>${money(shippingFor(p.price))}</g:price>
       </g:shipping>
-    </item>`).join('');
+    </item>`;
+  }).join('');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 ${feedNote(pg, '/api/feed/google')}
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
