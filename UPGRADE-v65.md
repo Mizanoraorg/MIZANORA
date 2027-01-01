@@ -30,6 +30,10 @@ Branch: `arena/4b845bac-mizanora` · base `899e523694b3a4ef763510a8401ffef8ad1ce
 - `npm run build:offline`: `/sitemap.xml` static, `/sitemap/blog.xml`, `/sitemap/core.xml`, `/sitemap/products.xml`, `/sitemap/archive.xml` prerendered, `/blog/feed.xml` present.
 - Local `next start` responses: `/sitemap.xml` 200 (valid `<sitemapindex>`), `/sitemap/blog.xml` 200 (150 URLs, 32.8 KB), `/sitemap/core.xml` 200 (181 URLs), `/sitemap/products.xml` 200, `/sitemap/archive.xml` 200 (11,296 URLs, 2.7 MB), `/robots.txt` 200, `/blog/feed.xml` 200 (139 `<item>`s), `/blog`, `/blog/[slug]`, `/blog/category/[slug]`, `/blog/author/[name]` all 200.
 
+## Deployed
+
+PR #50 merged to `main` (`a48fd15`); Vercel production deployment `dpl_517NAN9CXNYnX9sySud9otRTX2Lp` READY/PROMOTED on `mizanora.vercel.app`. All `/blog/[slug]` (139), `/blog/category/[slug]` (9), `/sitemap.xml`, `/sitemap/blog.xml`, `/sitemap/core.xml`, `/sitemap/products.xml`, `/sitemap/archive.xml` and `/blog/feed.xml` built cleanly with 26 custom env vars including `NEXT_PUBLIC_GSC_VERIFICATION`.
+
 ## After deploying
 
 In Google Search Console, submit `https://mizanora.vercel.app/sitemap.xml` (and `https://mizanora.vercel.app/sitemap/blog.xml` directly for fast blog discovery), then `https://mizanora.vercel.app/blog/feed.xml`. Each file is well under Google's 50,000 URLs / 50 MB limit. Note: the regional Firebase RTDB URL in `FIREBASE_DATABASE_URL` / `NEXT_PUBLIC_FIREBASE_DATABASE_URL` still needs the exact value from Firebase Console; v64's auto-detect covers partial reads until then.
