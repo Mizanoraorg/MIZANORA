@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShieldCheck, Truck, Headphones, Banknote, Footprints, Shirt, Gem, Baby, Smartphone, Cpu, Home as HomeIcon, Sparkles, Dumbbell, HeartPulse, ShoppingBasket, Car, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Truck, Headphones, Banknote, Footprints, Shirt, Gem, Baby, Smartphone, Cpu, Home as HomeIcon, Sparkles, Dumbbell, HeartPulse, ShoppingBasket, Car, ArrowRight, Zap } from 'lucide-react';
+import Countdown from '@/components/Countdown';
 import { SITE } from '@/lib/config';
 import { getShopAll, getBanners, getReels, getCategories, getTotalCount } from '@/lib/products';
 import { getReelMusic } from '@/lib/reelMusicServer';
@@ -69,7 +70,7 @@ function Shelf({ id, title, href, products, priorityFirst = false, tone = '', an
           <h2 id={id} className="section-title">{title}</h2>
           {href && <Link href={href} className="flex items-center gap-1 whitespace-nowrap text-sm font-bold text-gold">View all <ArrowRight size={15} /></Link>}
         </div>
-        <div className="no-sb -mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-5">
+        <div data-mz-stagger className="no-sb -mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-5">
           {products.map((p, i) => <div key={p.id} className="w-[44vw] max-w-[200px] shrink-0 snap-start md:w-auto md:max-w-none"><ProductCard p={p} priority={priorityFirst && i < 3} /></div>)}
         </div>
       </div>
@@ -101,6 +102,13 @@ export default async function Home() {
   // A spread of 100k+ prices can exceed JavaScript's argument limit and crash the home page.
   const cheapest = inStockAll.length ? inStockAll.reduce((min, p) => Math.min(min, p.price), Infinity) : 0;
   const ny = newYearState();
+  // v66: deal spotlight countdown ends at midnight PKT (UTC+5); bar shows the day's remaining time.
+  const nowMs = Date.now();
+  const pkt = nowMs + 5 * 3600000;
+  const dayLeft = 86400000 - (pkt % 86400000);
+  const dayEndMs = nowMs + dayLeft;
+  const dayRemaining = Math.max(0.04, dayLeft / 86400000);
+  const maxOff = deals.reduce((m, p) => Math.max(m, discountPct(p.price, p.comparePrice)), 0);
   const season = seasonFor(new Date(), themeMode);
   const seasonPicks = season ? all.filter((p) => matchesSeason(p, season)).slice(0, 6) : [];
   const posts = getPosts().slice(0, 4);
@@ -159,6 +167,20 @@ export default async function Home() {
           {[500, 1000, 2000, 5000].map((n) => <li key={n} className="shrink-0"><Link href={`/products?max=${n}`} className="block rounded-full border border-gold bg-surface px-4 py-1.5 text-sm font-bold text-gold active:bg-gold/10">Under Rs {n}</Link></li>)}
         </ul>
       </section>
+
+      {/* v66: deal spotlight — animated aurora card, live countdown and remaining-time track, zero extra reads. */}
+      {deals.length > 0 && maxOff > 0 && <Reveal><section className="mx-auto max-w-7xl px-3 pt-8 sm:px-4" aria-label="Deal spotlight">
+        <div className="mz-flash flex flex-wrap items-center gap-4 rounded-2xl p-4 text-white sm:p-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[0.7rem] font-extrabold uppercase tracking-wider text-[#FFE7A8]"><Zap size={13} aria-hidden="true" /> Deal spotlight</span>
+          <div className="min-w-[12rem] flex-1">
+            <p className="font-display text-lg font-extrabold sm:text-xl">Up to {maxOff}% off — today only</p>
+            <p className="text-xs text-white/80">{delivery} · fresh picks refreshed daily</p>
+            <div className="mz-flash-bar mt-3" aria-hidden="true"><i style={{ transform: `scaleX(${dayRemaining})` }} /></div>
+          </div>
+          <Countdown endsMs={dayEndMs} compact className="!mt-0 !text-[#FFE7A8]" />
+          <Link href="/deals" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFD98A] px-4 py-2 text-sm font-extrabold text-[#241800] transition hover:brightness-105 active:scale-95">Grab deals <ArrowRight size={15} /></Link>
+        </div>
+      </section></Reveal>}
 
       <Shelf id="budget" anchor="sasti" title="Sab se sasti: har category se" href="/products" products={budget} tone="bg-gold/5 p-3 sm:p-4" />
 

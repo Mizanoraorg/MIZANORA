@@ -948,3 +948,96 @@ body.mz-has-player main { padding-bottom: calc(7.4rem + env(safe-area-inset-bott
   .mz-ny-burst { display: none; }
   .mz-ny-title { color: #FFF5D6; }
 }
+
+/* =====================================================================================================
+   v66 — BEAUTIFUL MOTION, SMOOTH POLISH, ADAPTIVE SPEED & MIZANFLIX PROMO
+   Everything here is GPU-friendly (transform / opacity), progressive enhancement, and reduced-motion safe.
+   ===================================================================================================== */
+::selection { background: rgba(242, 199, 102, .35); color: #1D1600; }
+
+/* Staggered shelf entrance: one global observer arms only below-the-fold rows (data-mz-arm),
+   then reveals with data-mz-in="1". Above-the-fold content and no-JS visitors are never hidden. */
+[data-mz-stagger][data-mz-arm]:not([data-mz-in]) > * {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity .45s cubic-bezier(.2, .8, .2, 1), transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+[data-mz-stagger][data-mz-in="1"] > * { opacity: 1; transform: none; }
+[data-mz-stagger] > :nth-child(2) { transition-delay: 45ms; }
+[data-mz-stagger] > :nth-child(3) { transition-delay: 90ms; }
+[data-mz-stagger] > :nth-child(4) { transition-delay: 135ms; }
+[data-mz-stagger] > :nth-child(5) { transition-delay: 180ms; }
+[data-mz-stagger] > :nth-child(n+6) { transition-delay: 225ms; }
+html[data-mz-perf="lite"] [data-mz-stagger][data-mz-arm]:not([data-mz-in]) > * { opacity: 1; transform: none; transition: none; }
+
+/* Button sheen: only on hover-capable pointers, one pseudo-element, transform-only sweep. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn-gold, .btn-sun { position: relative; overflow: hidden; }
+  .btn-gold::after, .btn-sun::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, .32) 50%, transparent 68%);
+    transform: translateX(-130%);
+  }
+  .btn-gold:hover::after, .btn-sun:hover::after { animation: mz66-sheen .85s ease-out; }
+}
+@keyframes mz66-sheen { to { transform: translateX(130%); } }
+
+/* Deal spotlight (home): an animated progress track that drains toward midnight, calm and GPU-only. */
+.mz-flash {
+  position: relative; overflow: hidden;
+  background: linear-gradient(115deg, #073D28 0%, #0B6B45 52%, #0E8556 100%);
+  background-size: 180% 180%;
+  animation: mz66-aurora 14s ease-in-out infinite;
+}
+@keyframes mz66-aurora { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.mz-flash::before {
+  content: ''; position: absolute; right: -10%; top: -60%; width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 199, 102, .28), transparent 65%);
+  pointer-events: none; animation: mz66-float 9s ease-in-out infinite;
+}
+@keyframes mz66-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-18px, 18px, 0); } }
+.mz-flash-bar { height: 3px; border-radius: 999px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.mz-flash-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #F29F05, #FFE7A8); transform-origin: left; }
+
+/* Mizanflix promo ribbon — fixed compact height, animated gradient + sheen CTA, no layout shift. */
+.mz-mf-wrap { padding: 24px 12px 0; }
+.mz-mf {
+  position: relative; overflow: hidden; min-height: 74px;
+  border: 1px solid rgba(242, 199, 102, .42);
+  background: linear-gradient(110deg, #151129 0%, #241B47 45%, #0C3B2E 100%);
+  background-size: 180% 180%;
+  box-shadow: 0 12px 32px -18px rgba(12, 10, 30, .8);
+  animation: mz66-aurora 12s ease-in-out infinite;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mz-mf:hover { transform: translate3d(0, -2px, 0); box-shadow: 0 18px 36px -18px rgba(12, 10, 30, .95); }
+}
+.mz-mf-ic {
+  background: linear-gradient(135deg, rgba(242, 199, 102, .25), rgba(242, 159, 5, .12));
+  border: 1px solid rgba(242, 199, 102, .4); color: #FFD98A;
+}
+.mz-mf-cta {
+  background: linear-gradient(135deg, #FFD98A, #F29F05); color: #241800;
+  box-shadow: 0 8px 20px -10px rgba(242, 159, 5, .9);
+  transition: transform .16s ease, filter .16s ease;
+}
+.mz-mf:hover .mz-mf-cta { transform: scale(1.04); filter: brightness(1.06); }
+.mz-mf-cta:active { transform: scale(.97); }
+
+/* Adaptive performance: weak phones, slow networks, reduced motion, or "Seasonal animation: Off"
+   switch off endless decorative animations while keeping every layout, button and transition crisp. */
+html[data-mz-perf="lite"] *,
+html[data-mz-perf="lite"] *::before,
+html[data-mz-perf="lite"] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+}
+html[data-mz-perf="lite"] .mz-card:hover,
+html[data-mz-perf="lite"] .mz-mf:hover { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mz-stagger] > *, .mz-flash, .mz-flash::before, .mz-mf { animation: none !important; transition: none !important; }
+  [data-mz-stagger] > * { opacity: 1; transform: none; }
+  .btn-gold::after, .btn-sun::after { animation: none !important; }
+}

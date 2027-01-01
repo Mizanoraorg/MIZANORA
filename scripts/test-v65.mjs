@@ -5,11 +5,13 @@ import { getPosts, getBlogCategories } from '../lib/blog.js';
 import sitemap, { generateSitemaps } from '../app/sitemap.js';
 import robots from '../app/robots.js';
 import { GET as indexGet } from '../app/sitemap.xml/route.js';
+import { SITEMAP_IDS } from '../lib/sitemapIds.js';
 import { GET as feedGet } from '../app/blog/feed.xml/route.js';
 
 const BASE = 'https://mizanora.vercel.app';
 const ids = generateSitemaps().map((s) => s.id);
-assert.deepEqual(ids, ['blog', 'core', 'products', 'archive'], 'blog sitemap must come FIRST in the index');
+assert.deepEqual(ids, SITEMAP_IDS, 'sitemap ids match the shared index list');
+assert.equal(ids[0], 'blog', 'blog sitemap must come FIRST in the index');
 
 const posts = getPosts();
 const cats = getBlogCategories();

@@ -8,6 +8,9 @@ import { getMuaazImages } from '@/lib/imagesServer';
 import { FOUNDER } from '@/lib/team';
 import { founderPhotoUrls } from '@/lib/founderPhotos';
 import { withTimeout } from '@/lib/withTimeout';
+import { SITEMAP_IDS } from '@/lib/sitemapIds';
+import { ARTIST_PROFILES } from '@/lib/artistProfiles';
+import { getSongsForSitemap } from '@/lib/songsServer';
 
 // v65: SPLIT SITEMAPS WITH THE BLOG FIRST.
 // v64 had ONE sitemap of ~12,000 addresses: 11,000+ product/archive URLs came first and all 139
@@ -15,14 +18,15 @@ import { withTimeout } from '@/lib/withTimeout';
 // guides uncrawled. On top of that, generating ANY part of it waited on Firebase (getProducts,
 // allCards, getMuaazImages), so one slow read could make /sitemap.xml fail to fetch entirely.
 //
-// Now /sitemap.xml is an INDEX listing /sitemap/blog.xml first, then core, products, archive:
+// v66: /sitemap.xml is an INDEX listing /sitemap/blog.xml first, then core, songs, products, archive:
 //   - blog: pure local markdown, zero network -> always fast, always fetchable, all guides + hubs
 //   - core: static pages, tools, surahs, founder images (Firebase images bounded + optional)
+//   - songs: dynamic song + artist pages (bounded mirror read, local artist profiles always included)
 //   - products / archive: isolated, bounded -> failure cannot affect the blog sitemap
 export const revalidate = 86400;
 
 export function generateSitemaps() {
-  return [{ id: 'blog' }, { id: 'core' }, { id: 'products' }, { id: 'archive' }];
+  return SITEMAP_IDS.map((id) => ({ id }));
 }
 
 // Never emit <lastmod>Invalid Date</lastmod> — Google rejects entries with a bad date.
@@ -67,7 +71,9 @@ async function coreSitemap() {
     ['/', 1.0, 'daily'], ['/products', 0.9, 'daily'], ['/how-to-order', 0.7, 'monthly'], ['/workers', 0.8, 'monthly'], ['/reels', 0.6, 'weekly'], ['/track', 0.4, 'monthly'],
     ['/about', 0.5, 'monthly'], ['/team', 0.7, 'weekly'], ['/contact', 0.5, 'monthly'], ['/faq', 0.6, 'monthly'], ['/connect', 0.4, 'monthly'],
     ['/stats', 0.5, 'daily'], ['/news', 0.8, 'daily'], ['/songs', 0.8, 'daily'],
-    ['/returns', 0.3, 'yearly'], ['/shipping', 0.5, 'monthly'], ['/size-guide', 0.5, 'monthly'], ['/islamic', 0.6, 'weekly'], ['/deals', 0.9, 'daily'], ['/quran', 0.7, 'monthly'], ['/hadith', 0.7, 'monthly'], ['/tools', 0.9, 'weekly'], ['/reviews', 0.7, 'daily'], ['/muaaz-iqbal', 0.8, 'monthly'], ['/winter', 0.7, 'weekly'], ['/privacy-policy', 0.3, 'yearly'], ['/terms', 0.3, 'yearly'], ['/licence', 0.4, 'yearly'], ['/copyright', 0.3, 'yearly'],
+    ['/returns', 0.3, 'yearly'], ['/shipping', 0.5, 'monthly'], ['/size-guide', 0.5, 'monthly'], ['/islamic', 0.6, 'weekly'], ['/deals', 0.9, 'daily'], ['/quran', 0.7, 'monthly'], ['/hadith', 0.7, 'monthly'], ['/tools', 0.9, 'weekly'], ['/reviews', 0.7, 'daily'], ['/muaaz-iqbal', 0.8, 'monthly'], ['/winter', 0.7, 'weekly'], ['/privacy-policy', 0.3, 'yearly'], ['/terms', 0.3, 'yearly'],
+    // v66: real routes only (removed dead /licence and /copyright), plus the worker and sitemap guides.
+    ['/worker', 0.6, 'monthly'], ['/account', 0.3, 'monthly'], ['/sitemap-guide', 0.4, 'monthly'],
   ].map(([p, priority, changeFrequency]) => ({ url: absUrl(p), lastModified: now, changeFrequency, priority }));
 
   // Admin > Images are optional: a 1.5s cap keeps the core sitemap fetchable even when RTDB is down.
@@ -109,6 +115,26 @@ async function productsSitemap() {
   ];
 }
 
+// SONGS: local artist profiles + live mirror song/artist pages, bounded so a slow mirror cannot
+// delay the index or the blog. Always includes the local artist profiles even when offline.
+async function songsSitemap() {
+  const now = new Date();
+  let songs = [], artists = [];
+  try {
+    const data = await withTimeout(getSongsForSitemap(900), 6000, 'sitemap songs');
+    songs = Array.isArray(data?.songs) ? data.songs : [];
+    artists = Array.isArray(data?.artists) ? data.artists : [];
+  } catch { /* mirror unavailable: local artist profiles still produce a valid sitemap */ }
+  const artistSlugs = new Map();
+  for (const a of ARTIST_PROFILES) if (a.slug) artistSlugs.set(a.slug, a);
+  for (const a of artists) if (a.slug && !artistSlugs.has(a.slug)) artistSlugs.set(a.slug, a);
+  const songSlugs = [...new Set(songs.map((s) => s.slug).filter(Boolean))].slice(0, 2000);
+  return [
+    ...[...artistSlugs.keys()].sort().map((slug) => ({ url: absUrl(`/songs/artist/${slug}`), lastModified: now, changeFrequency: 'monthly', priority: 0.6 })),
+    ...songSlugs.map((slug) => ({ url: absUrl(`/songs/${slug}`), lastModified: now, changeFrequency: 'weekly', priority: 0.6 })),
+  ];
+}
+
 // ARCHIVE: older product cards (a sitemap file may hold 50,000 addresses).
 async function archiveSitemap() {
   const now = new Date();
@@ -129,6 +155,7 @@ export default async function sitemap({ id } = {}) {
   switch (id) {
     case 'blog': return blogSitemap();
     case 'core': return coreSitemap();
+    case 'songs': return songsSitemap();
     case 'products': return productsSitemap();
     case 'archive': return archiveSitemap();
     default: return blogSitemap();

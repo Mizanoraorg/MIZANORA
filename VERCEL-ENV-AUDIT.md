@@ -2,6 +2,12 @@
 
 Source of truth: runtime/build `env` lists of production deployment `dpl_GKan9NuEcqYc1kFM4yfrPDYSdC8q` (`READY` / `PROMOTED`, alias `mizanora.vercel.app`, commit `899e523...` from `Mizanoraorg/MIZANORA@main`), cross-checked against `.env.example` and `process.env.*` usage in `app/`, `lib/`, `components/`.
 
+> **v66 security note:** never paste GitHub PATs into chat. If a token was shared, revoke it in
+> GitHub → Settings → Developer settings → Personal access tokens. The canonical repo is already
+> connected via Arena GitHub + Vercel Git integration; follow `VERCEL-SETUP-GUIDE.md` for the
+> exact dashboard steps and **where to obtain every variable**. Add optional
+> `NEXT_PUBLIC_MIZANFLIX_URL` (default `https://mizanflix.vercel.app`) if the Mizanflix domain changes.
+
 ## 1. Google Search Console tag — DONE
 - User supplied: `<meta name="google-site-verification" content="BQdWsL7FqkAgk82-TjWRBZ3s4FdyxkZRIC46EVs8aV8" />`
 - `app/layout.js` already emits this exact tag from `metadata.verification.google` when `NEXT_PUBLIC_GSC_VERIFICATION` is set.
