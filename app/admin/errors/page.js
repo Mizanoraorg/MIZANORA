@@ -4,6 +4,7 @@ import { collection, deleteDoc, doc, getDocs, limit, orderBy, query, setDoc } fr
 import { authClient, dbClient } from '@/lib/firebase-client';
 import { formatPKR } from '@/lib/format';
 import { revalidateSite } from '@/lib/admin-cache';
+import { adminFetch } from '@/lib/adminFetch';
 
 // Admin > Photo errors. Products whose photos do not load are taken off the shop automatically and land here.
 // Fix the photo link (or re-check later) to bring a product back, or delete it. "Scan" checks every product's photo in small batches.
@@ -24,7 +25,7 @@ export default function PhotoErrors() {
   useEffect(() => { load().catch((e) => setMsg(e.code === 'permission-denied' ? 'Permission denied. Publish the new firestore.rules (it has the imageErrors rule) with your admin UID/email.' : e.message)); }, [load]);
 
   async function api(body) {
-    const r = await fetch('/api/admin/image-check', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` }, body: JSON.stringify(body) });
+    const r = await adminFetch('/api/admin/image-check', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
     return j;

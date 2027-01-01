@@ -5,6 +5,7 @@ import { getProducts } from '@/lib/products';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 // Lightweight name list for the reels editor. The archived catalogue stays in repo files;
 // downloading every Firestore product to the browser on each visit is unnecessary.

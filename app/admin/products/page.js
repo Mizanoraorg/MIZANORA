@@ -6,6 +6,7 @@ import { Archive, Loader2, RotateCcw, Search, Upload } from 'lucide-react';
 import { dbClient, authClient } from '@/lib/firebase-client';
 import { adminHit, adminScore } from '@/lib/adminSearch';
 import { useAdminSearch } from '@/components/AdminSearch';
+import { adminFetch } from '@/lib/adminFetch';
 import { formatPKR, slugify } from '@/lib/format';
 import ImageUploader from '@/components/ImageUploader';
 import ProductPromo from '@/components/ProductPromo';
@@ -42,7 +43,7 @@ export default function AdminProducts() {
   // One call to an admin API with the signed-in admin's token.
   const authFetch = useCallback(async (url, body) => {
     const token = await authClient().currentUser.getIdToken();
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+    const r = await adminFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.ok === false) throw new Error(j.error || `Error ${r.status}`);
     return j;
@@ -150,7 +151,7 @@ export default function AdminProducts() {
     setArchBusy(true); setArchMsg('');
     try {
       const token = await authClient().currentUser.getIdToken();
-      const r = await fetch('/api/admin/product-search', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ q: query }) });
+      const r = await adminFetch('/api/admin/product-search', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ q: query }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
       setArch(j);
@@ -196,7 +197,7 @@ export default function AdminProducts() {
     setBusy(true); setMsg('');
     try {
       const token = await authClient().currentUser.getIdToken();
-      const r = await fetch('/api/admin/archive', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: 'get', slug: item.id }) });
+      const r = await adminFetch('/api/admin/archive', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: 'get', slug: item.id }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
       const data = { ...j.data, updatedAt: Date.now() };

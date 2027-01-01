@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { authClient } from '@/lib/firebase-client';
 import { archiveDateRange, rangeSelectionKey, selectArchiveRange } from '@/lib/archiveRange';
 import { makeZip } from '@/lib/zip';
+import { adminFetch } from '@/lib/adminFetch';
 
 const formatDay = (at) => at ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', dateStyle: 'medium' }).format(new Date(Number(at))) : 'Date missing';
 async function digest(rows) {
@@ -22,7 +23,7 @@ export default function ArchiveRangeManager({ onChanged }) {
   const api = async (body) => {
     const user = authClient().currentUser;
     if (!user) throw new Error('Please sign in as admin again.');
-    const r = await fetch('/api/admin/archive-range', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify(body) });
+    const r = await adminFetch('/api/admin/archive-range', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify(body) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok || !data.ok) throw new Error(data.error || `Error ${r.status}`);
     return data;

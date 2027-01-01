@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { authClient } from '@/lib/firebase-client';
+import { adminFetch } from '@/lib/adminFetch';
 
 // ADMIN AI MANAGER: chat with the AI that runs tasks for you (season look, video feed, Islamic posts, products, to-dos, research, blogs).
 // Safe actions run at once. Risky ones (prices, deletes, Islamic posts, blog publishing) appear as a card that YOU must confirm.
@@ -26,7 +27,7 @@ export default function AdminAi() {
 
   const call = useCallback(async (method, body) => {
     const token = await authClient().currentUser.getIdToken();
-    const r = await fetch('/api/admin/ai-manager', { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: body ? JSON.stringify(body) : undefined });
+    const r = await adminFetch('/api/admin/ai-manager', { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.ok === false) throw new Error(j.error || `Error ${r.status}`);
     return j;

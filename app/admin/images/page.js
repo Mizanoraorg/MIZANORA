@@ -4,6 +4,7 @@ import { Images as ImagesIcon, Plus, Trash2, ExternalLink, RefreshCw } from 'luc
 import { authClient } from '@/lib/firebase-client';
 import { revalidateSite } from '@/lib/admin-cache';
 import Link from 'next/link';
+import { adminFetch } from '@/lib/adminFetch';
 
 const GROUPS = [
   ['muaaz', 'Muaaz Iqbal — shows on /muaaz-iqbal, the home feed and the image sitemap'],
@@ -20,7 +21,7 @@ export default function AdminImages() {
   async function token() { return (await authClient().currentUser.getIdToken()); }
   async function load() {
     const t = await token();
-    const r = await fetch('/api/admin/images', { headers: { Authorization: `Bearer ${t}` }, cache: 'no-store' });
+    const r = await adminFetch('/api/admin/images', { headers: { Authorization: `Bearer ${t}` }, cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
     if (j.ok) setImages(j.images); else setMsg(j.error || 'Could not load');
   }
@@ -34,7 +35,7 @@ export default function AdminImages() {
     setBusy(true); setAdding(true);
     try {
       const t = await token();
-      const r = await fetch('/api/admin/images', {
+      const r = await adminFetch('/api/admin/images', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
         body: JSON.stringify({ action: 'add', ...form }),
@@ -53,7 +54,7 @@ export default function AdminImages() {
     if (!confirm('Delete this image link?')) return;
     try {
       const t = await token();
-      const r = await fetch('/api/admin/images', {
+      const r = await adminFetch('/api/admin/images', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
         body: JSON.stringify({ action: 'delete', id }),
       });

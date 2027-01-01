@@ -6,6 +6,7 @@ import { formatDate, formatPKR } from '@/lib/format';
 import { revalidateSite } from '@/lib/admin-cache';
 import { makeZip } from '@/lib/zip';
 import { buildPartFiles } from '@/lib/archiveFormat';
+import { adminFetch } from '@/lib/adminFetch';
 import ArchiveRangeManager from '@/components/ArchiveRangeManager';
 
 // Admin > Archive. Old products leave Firebase and live as JSON files in your repository (data/catalog): no reads, no writes, no quota.
@@ -30,7 +31,7 @@ export default function ArchiveAdmin() {
   const [typed, setTyped] = useState('');
 
   const api = useCallback(async (body) => {
-    const r = await fetch('/api/admin/archive', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await authClient().currentUser.getIdToken()}` }, body: JSON.stringify(body) });
+    const r = await adminFetch('/api/admin/archive', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await authClient().currentUser.getIdToken()}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) { const e = new Error(j.error || `Error ${r.status}`); e.data = j; throw e; }
     return j;

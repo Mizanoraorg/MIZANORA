@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, Archive, CheckCircle2, Database, GitBranch, Loader2, Plug, RefreshCw, Send, ShieldCheck, Upload, Wifi, XCircle } from 'lucide-react';
 import { authClient } from '@/lib/firebase-client';
+import { adminFetch } from '@/lib/adminFetch';
 
 // Admin > Connections. One screen that really TESTS every connection the shop needs and tells you in plain words
 // what to fix. Everything here is read-only except one tiny document (_health/conn) that is written and deleted again.
@@ -53,7 +54,7 @@ export default function Connections() {
     setBusy(true); setErr('');
     try {
       const token = await authClient().currentUser.getIdToken();
-      const r = await fetch('/api/admin/connections', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: '{}' });
+      const r = await adminFetch('/api/admin/connections', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: '{}' });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
       setD(j);

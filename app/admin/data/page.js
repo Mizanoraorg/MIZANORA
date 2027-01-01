@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Archive, CheckCircle2, Database, ShieldAlert } from 'lucide-react';
 import { authClient } from '@/lib/firebase-client';
+import { adminFetch } from '@/lib/adminFetch';
 
 const editor = { deals: '/admin/deals', 'app-music': '/admin/music', 'reel-music': '/admin/music', theme: '/admin/ai', banners: '/admin/banners', reels: '/admin/reels' };
 const when = (ms) => ms ? new Date(ms).toLocaleString() : '—';
@@ -15,7 +16,7 @@ export default function ArchiveData() {
   const api = useCallback(async (body) => {
     const u = authClient().currentUser;
     if (!u) throw new Error('Sign in again.');
-    const r = await fetch('/api/admin/snapshots', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify(body) });
+    const r = await adminFetch('/api/admin/snapshots', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
     return j;

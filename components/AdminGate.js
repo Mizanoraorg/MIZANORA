@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { authClient, firebaseConfigured } from '@/lib/firebase-client';
 import { AdminSearchProvider } from '@/components/AdminSearch';
 import AdminNav from '@/components/AdminNav';
+import { adminFetch } from '@/lib/adminFetch';
 
 const AUTH_HELP = {
   'auth/unauthorized-domain': (h) => `This website (${h}) is not in Firebase "Authorized domains". Firebase Console > Authentication > Settings > Authorized domains > Add domain.`,
@@ -46,7 +47,7 @@ const forgetOk = () => { try { sessionStorage.removeItem(OK_KEY); } catch (_) { 
 // Compact setup banner. The FULL test of every connection (Firestore, Realtime Database, GitHub) lives in Admin > Connections.
 function SetupCheck() {
   const [h, setH] = useState(null);
-  useEffect(() => { fetch('/api/health', { cache: 'no-store' }).then((r) => r.json()).then(setH).catch(() => {}); }, []);
+  useEffect(() => { adminFetch('/api/health', { cache: 'no-store' }).then((r) => r.json()).then(setH).catch(() => {}); }, []);
   if (!h) return null;
   const todo = [];
   if (!h.firebaseWebConfig) todo.push('NEXT_PUBLIC_FIREBASE_API_KEY and NEXT_PUBLIC_FIREBASE_PROJECT_ID are missing in Vercel (the shop cannot read products).');
@@ -91,7 +92,7 @@ export default function AdminGate({ children }) {
     if (okFresh(user.uid)) { setAccess('ok'); return undefined; }
     let live = true;
     setAccess('checking'); setAccessError('');
-    user.getIdToken().then((token) => fetch('/api/admin/auth', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }))
+    user.getIdToken().then((token) => adminFetch('/api/admin/auth', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }))
       .then(async (r) => {
         const result = await r.json().catch(() => ({}));
         if (!live) return;

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { authClient } from '@/lib/firebase-client';
 import { revalidateSite } from '@/lib/admin-cache';
 import { DEFAULT_HOURS, describeHours, shopOpenNow } from '@/lib/shopHours';
+import { adminFetch } from '@/lib/adminFetch';
 
 // Admin > Control: shut the website down, switch to HIGH ALERT, pause single features, and clean Firebase in a controlled way.
 const FEATURES = [
@@ -36,7 +37,7 @@ export default function Control() {
   const stop = useRef(false);
 
   const api = useCallback(async (body) => {
-    const r = await fetch('/api/admin/site', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await authClient().currentUser.getIdToken()}` }, body: JSON.stringify(body) });
+    const r = await adminFetch('/api/admin/site', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await authClient().currentUser.getIdToken()}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
     return j;
@@ -82,7 +83,7 @@ export default function Control() {
     try { sessionStorage.removeItem('mz_admin_products'); } catch (_) { /* ignore */ }
     setConfirm(''); setCount(null); await load();
   });
-  const checkHealth = () => guard('health', async () => { const r = await fetch('/api/health', { cache: 'no-store' }); setHealth(await r.json()); });
+  const checkHealth = () => guard('health', async () => { const r = await adminFetch('/api/health', { cache: 'no-store' }); setHealth(await r.json()); });
   const refreshShop = () => guard('refresh', async () => { if (!window.confirm('Refresh all shop data now? This re-reads the live products from Firebase once (about one read per live product).')) return; await revalidateSite(); setMsg('Shop data refresh requested.'); });
 
   const cur = st ? MODES[st.mode] : null;

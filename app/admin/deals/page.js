@@ -6,6 +6,7 @@ import { Copy, ExternalLink, Flame, Plus, Trash2 } from 'lucide-react';
 import { authClient, dbClient } from '@/lib/firebase-client';
 import { revalidateSite } from '@/lib/admin-cache';
 import { cleanGroup } from '@/lib/dealGroups';
+import { adminFetch } from '@/lib/adminFetch';
 import { DEALS_DEFAULT, DEALS_DOC, cleanDeals } from '@/lib/deals';
 import { absUrl } from '@/lib/config';
 import { snapshotCall } from '@/lib/adminSnapshotsClient';
@@ -62,7 +63,7 @@ export default function AdminDeals() {
     setPick((p) => ({ ...p, q, busy: true, msg: '' }));
     try {
       const token = await authClient().currentUser.getIdToken();
-      const r = await fetch('/api/admin/deal-search', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ q }) });
+      const r = await adminFetch('/api/admin/deal-search', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ q }) });
       const j = await r.json();
       setPick((p) => ({ ...p, items: j.ok ? j.items : [], busy: false, msg: j.ok ? (j.items.length ? '' : 'No product found.') : (j.error || 'Search failed.') }));
     } catch (e) { setPick((p) => ({ ...p, busy: false, msg: `Search failed: ${e.message}` })); }
@@ -76,7 +77,7 @@ export default function AdminDeals() {
     setBusy(true); setInfo((x) => ({ ...x, [i]: 'Working...' }));
     try {
       const token = await authClient().currentUser.getIdToken();
-      const r = await fetch('/api/admin/deal-groups', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action, group: g, id: g.id }) });
+      const r = await adminFetch('/api/admin/deal-groups', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action, group: g, id: g.id }) });
       const j = await r.json();
       let text;
       if (!j.ok) text = j.error || 'Could not finish.';
