@@ -6,9 +6,11 @@ import { pageKey } from '@/lib/track';
 import { limitRequest } from '@/lib/requestRate';
 import { readLimitedJson } from '@/lib/readLimitedJson';
 import { logSecurityEvent, securityIp } from '@/lib/securityControl';
+import { withTimeout } from '@/lib/withTimeout';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 15;
 
 // No public RTDB writes: a browser sends ONE small, validated page/event/heartbeat message
 // instead of 5-9 unauthenticated database writes. Neither clients nor this endpoint can pick
@@ -75,9 +77,9 @@ export async function POST(req) {
         if (seen.size > 30000) seen.clear();
       }
       await bump(entries);
-      await adminRtdb().ref(`presence/${presenceId}`).set({ t: now, p: path, d: device(b.device).slice(0, 1) });
+      await withTimeout(adminRtdb().ref(`presence/${presenceId}`).set({ t: now, p: path, d: device(b.device).slice(0, 1) }), 4000, 'presence write');
     } else if (b.type === 'heartbeat') {
-      await adminRtdb().ref(`presence/${presenceId}`).set({ t: now, p: cleanPath(b.path), d: device(b.device).slice(0, 1) });
+      await withTimeout(adminRtdb().ref(`presence/${presenceId}`).set({ t: now, p: cleanPath(b.path), d: device(b.device).slice(0, 1) }), 4000, 'presence write');
     } else {
       if (!eventKinds.has(b.kind)) return json({ ok: false, error: 'Unknown event.' });
       const key = b.kind === 'ev' ? String(b.key || '').toLowerCase() : String(b.key || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff_-]/g, '_').slice(0, 60);

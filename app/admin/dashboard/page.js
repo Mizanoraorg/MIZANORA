@@ -4,6 +4,7 @@ import { authClient } from '@/lib/firebase-client';
 import { formatPKR } from '@/lib/format';
 import { BarChart, Donut, HBarChart, LineChart, TopList } from '@/components/Charts';
 import { pageLabel } from '@/lib/track';
+import { adminFetch } from '@/lib/adminFetch';
 
 // Admin > Dashboard: live visitors, traffic, sources, devices, funnel, orders and sales, top products and searches.
 // All numbers come from the Realtime Database (separate free quota): the dashboard costs NO Firestore reads.
@@ -22,8 +23,15 @@ export default function Dashboard() {
   const visible = useRef(true);
 
   const call = useCallback(async (url, body) => {
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await authClient().currentUser.getIdToken()}` }, body: JSON.stringify(body) });
-    return r.json().catch(() => ({ ok: false }));
+    // v63: every dashboard call has a hard client timeout and always resolves to a JSON object,
+    // so a slow RTDB or a 504 never leaves the screen stuck on "Loading..." forever.
+    const r = await adminFetch(url, {
+      method: 'POST',
+      timeoutMs: body?.live ? 12000 : 24000,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await authClient().currentUser.getIdToken()}` },
+      body: JSON.stringify(body),
+    });
+    return r.json();
   }, []);
 
   const loadAll = useCallback(async () => {
@@ -86,7 +94,8 @@ export default function Dashboard() {
           <button type="button" className="btn-ghost !py-1.5" onClick={() => { loadAll(); loadLive(); }}>Refresh</button>
         </div>
       </div>
-      {err && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+      {err && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{err} <button type="button" onClick={loadAll} className="font-semibold underline">Retry</button></p>}
+      {data?.partial && <p role="status" className="rounded-xl border border-saffron/50 bg-saffron/10 p-3 text-sm text-[#7A5100]">{data.note || 'Some analytics counters did not respond in time; the numbers shown are partial.'}</p>}
       {msg && <p role="status" className="rounded-xl bg-raised p-3 text-sm">{msg}</p>}
 
       {back && back.length > 0 && (

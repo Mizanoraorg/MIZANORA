@@ -5,6 +5,7 @@ import {
   Activity, BarChart3, Globe2, Loader2, MapPin, Monitor, RefreshCw, ShieldAlert, Smartphone, Target, Users,
 } from 'lucide-react';
 import { authClient } from '@/lib/firebase-client';
+import { adminFetch } from '@/lib/adminFetch';
 
 // Admin > Traffic (v56).
 //
@@ -82,7 +83,7 @@ export default function AdminTraffic() {
     const user = authClient().currentUser;
     if (!user) throw new Error('Please sign in again.');
     const token = await user.getIdToken();
-    const res = await fetch('/api/admin/traffic', {
+    const res = await adminFetch('/api/admin/traffic', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(body),
@@ -153,7 +154,8 @@ export default function AdminTraffic() {
         </div>
       </div>
 
-      {err && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{err}</p>}
+      {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{err}</p>}
+      {data?.partial && <p role="status" className="rounded-xl border border-saffron/50 bg-saffron/10 px-3 py-2 text-sm text-[#7A5100]">{data.note || 'Some traffic counters did not respond in time; the numbers shown are partial.'}</p>}
       {msg && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{msg}</p>}
 
       {/* Goal ring */}

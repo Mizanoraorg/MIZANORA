@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { authClient, dbClient, firebaseConfigured } from '@/lib/firebase-client';
 import { revalidateSite } from '@/lib/admin-cache';
+import { adminFetch } from '@/lib/adminFetch';
 import { AD_TYPES, ANIM_PRESETS, cleanAd, videoMeta } from '@/lib/ads';
 
 const TABS = [
@@ -38,7 +39,7 @@ export default function AdminAds() {
   async function token() { return (await authClient().currentUser.getIdToken()); }
   async function call(body) {
     const t = await token();
-    const r = await fetch('/api/admin/ads', {
+    const r = await adminFetch('/api/admin/ads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
       body: JSON.stringify(body),
@@ -49,7 +50,7 @@ export default function AdminAds() {
   }
   async function load() {
     const t = await token();
-    const r = await fetch('/api/admin/ads', { headers: { Authorization: `Bearer ${t}` }, cache: 'no-store' });
+    const r = await adminFetch('/api/admin/ads', { headers: { Authorization: `Bearer ${t}` }, cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
     if (j.ok) setData(j); else setMsg(j.error || 'Could not load');
   }
@@ -134,7 +135,7 @@ export default function AdminAds() {
     try {
       const ad = cleanAd({ ...form, id: form.id });
       const t = await token();
-      const r = await fetch('/api/admin/ads', {
+      const r = await adminFetch('/api/admin/ads', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
         body: JSON.stringify({ action: 'preview', ad }),
       });

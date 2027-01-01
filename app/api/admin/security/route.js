@@ -5,6 +5,7 @@ import { readLimitedJson } from '@/lib/readLimitedJson';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 const json = (value, status = 200) => NextResponse.json(value, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
 // This endpoint intentionally stays reachable even from a blocked IP so a verified owner can

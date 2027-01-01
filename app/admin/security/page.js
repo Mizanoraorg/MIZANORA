@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Ban, LockKeyhole, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { authClient } from '@/lib/firebase-client';
+import { adminFetch } from '@/lib/adminFetch';
 
 const when = (at) => at ? new Date(at).toLocaleString() : '—';
 const typeName = {
@@ -22,7 +23,7 @@ export default function SecurityPage() {
   const call = useCallback(async (body) => {
     const user = authClient().currentUser;
     if (!user) throw new Error('Dobara sign in karein.');
-    const r = await fetch('/api/admin/security', { method: 'POST', cache: 'no-store',
+    const r = await adminFetch('/api/admin/security', { method: 'POST', cache: 'no-store',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify(body) });
     const result = await r.json().catch(() => ({}));
     if (!r.ok || !result.ok) throw new Error(result.error || `HTTP ${r.status}`);

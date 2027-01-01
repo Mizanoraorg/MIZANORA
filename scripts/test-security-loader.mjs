@@ -26,6 +26,7 @@ const mocks = {
     export const rtdbUrl = () => 'https://private-db.example';
     export const adminRtdb = () => globalThis.__securityTest.db;
     export const adminApp = () => ({});
+    export const adminTimed = (fn) => Promise.resolve().then(fn);
   `,
   'firebase-admin/database': `export const ServerValue = { increment: (amount) => ({ incrementBy: amount }) };`,
   'firebase-admin/auth': `export const getAuth = () => ({ verifyIdToken: async (token) => {

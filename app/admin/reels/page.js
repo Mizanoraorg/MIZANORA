@@ -6,6 +6,7 @@ import { authClient, dbClient } from '@/lib/firebase-client';
 import { readCache, writeCache, revalidateSite } from '@/lib/admin-cache';
 import { parseVideo } from '@/lib/video';
 import { snapshotCall } from '@/lib/adminSnapshotsClient';
+import { adminFetch } from '@/lib/adminFetch';
 
 const EMPTY = { id: '', url: '', title: '', productSlug: '', link: '', order: '', active: true };
 
@@ -30,7 +31,7 @@ export default function AdminReels() {
     let options = readCache('reel-product-options');
     if (!options) {
       const token = await authClient().currentUser.getIdToken();
-      const response = await fetch('/api/admin/product-options', { headers: { Authorization: `Bearer ${token}` } });
+      const response = await adminFetch('/api/admin/product-options', { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.error || 'Product list could not load.');
       options = data.options;

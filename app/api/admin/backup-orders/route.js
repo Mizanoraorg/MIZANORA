@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { verifyAdmin } from '@/lib/adminAuth';
-import { adminDb, adminRtdb } from '@/lib/firebase-admin';
+import { adminDb, adminRtdb, adminTimed } from '@/lib/firebase-admin';
 import { rtdbOn } from '@/lib/rtdb';
 import { readLimitedJson } from '@/lib/readLimitedJson';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 // Admin only. Orders that were taken while Firestore's free quota was used up are kept in the Realtime Database.
 //  { action:'list' }            -> the waiting orders
@@ -23,7 +24,7 @@ export async function POST(req) {
   const id = String(b.id || '').replace(/[^A-Z0-9-]/gi, '').slice(0, 20);
   try {
     if (b.action === 'list') {
-      const s = await adminRtdb().ref('ordersBackup').get();
+      const s = await adminTimed(() => adminRtdb().ref('ordersBackup').get(), 6000, 'backup orders read');
       const v = s.val() || {};
       return json({ ok: true, orders: Object.values(v).sort((x, y) => y.createdAtMs - x.createdAtMs) });
     }
@@ -31,10 +32,10 @@ export async function POST(req) {
     const ref = adminRtdb().ref(`ordersBackup/${id}`);
     if (b.action === 'dismiss') { await ref.remove(); return json({ ok: true }); }
     if (b.action === 'move') {
-      const o = (await ref.get()).val();
+      const o = (await adminTimed(() => ref.get(), 6000, 'backup order read')).val();
       if (!o) return json({ ok: false, error: 'Order not found (already moved?).' }, 404);
       const { source, workerRef, ...rest } = o;
-      await adminDb().collection('orders').doc(id).create({ ...rest, uid: '', email: '', createdAt: FieldValue.serverTimestamp(), movedFromBackup: true, workerRef: workerRef || '' });
+      await adminTimed(() => adminDb().collection('orders').doc(id).create({ ...rest, uid: '', email: '', createdAt: FieldValue.serverTimestamp(), movedFromBackup: true, workerRef: workerRef || '' }), 8000, 'move backup order');
       await ref.remove();
       return json({ ok: true, note: workerRef
         ? 'Order moved. Worker referral was preserved, but no automatic commission was created during the quota outage: reconcile this worker manually.'

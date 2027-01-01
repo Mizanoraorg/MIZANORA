@@ -36,6 +36,14 @@ Quran, Hadith, songs, reels aur free tools — Live TV aur Movies system ab nahi
 
 ---
 
+## v63 — 504-free Admin, Connections, Dashboard & Analytics
+
+Connections tests ab parallel aur time-bound hain; Dashboard, Traffic, Analytics aur baqi admin
+screens slow Firebase par bhi jaldi load hote hain ya clear error dikhate hain (kabhi 504 / infinite
+loading nahi). Details: [UPGRADE-v63.md](UPGRADE-v63.md).
+
+---
+
 ## v62 — Product-first + Happy New Year
 
 Live TV aur Movies ka poora system hata diya gaya; products aur deals ko mazedaar aur fast banaya gaya; 30 Dec – 3 Jan PKT par New Year countdown, festive hero aur canvas fireworks chalti hain. Details: [UPGRADE-v62.md](UPGRADE-v62.md).
