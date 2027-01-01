@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { getShopAll } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 
-// A strip of the shop's own products (photo or video cards) that can sit under ANY page: tools, Live TV, Quran, Hadith, blog.
+// A strip of the shop's own products (photo or video cards) that can sit under ANY page: tools, Quran, Hadith, blog.
 // `seed` makes each page show a different part of the catalogue, so the strips do not look the same everywhere. Products only come from the shop,
 // the price is read from the shop, so the ad can never show a wrong price. Renders nothing if the shop has no products.
 const hash = (s) => [...String(s || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);

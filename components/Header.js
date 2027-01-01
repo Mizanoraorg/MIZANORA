@@ -103,8 +103,6 @@ export default function Header({ categories = [], music = null }) {
           <li className="ml-auto"><Link href="/deals" className="block whitespace-nowrap px-3 py-2.5 font-extrabold text-red-600 hover:text-gold">Deals</Link></li>
           <li><Link href="/quran" className="block whitespace-nowrap px-3 py-2.5 font-semibold text-gold hover:text-goldhi">Quran</Link></li>
           <li><Link href="/hadith" className="block whitespace-nowrap px-3 py-2.5 font-semibold text-gold hover:text-goldhi">Hadith</Link></li>
-          <li><Link href="/live" className="block whitespace-nowrap px-3 py-2.5 font-semibold text-gold hover:text-goldhi">Live TV</Link></li>
-          <li><Link href="/movies" className="block whitespace-nowrap px-3 py-2.5 font-semibold text-gold hover:text-goldhi">Movies</Link></li>
           <li><Link href="/songs" className="block whitespace-nowrap px-3 py-2.5 font-semibold text-gold hover:text-goldhi">Songs</Link></li>
           <li><Link href="/tools" className="block whitespace-nowrap px-3 py-2.5 font-semibold text-gold hover:text-goldhi">Tools</Link></li>
           <li><Link href="/reels" className="block whitespace-nowrap px-3 py-2.5 font-bold text-saffron hover:text-gold">Reels</Link></li>
@@ -118,7 +116,7 @@ export default function Header({ categories = [], music = null }) {
       {/* The mobile menu. It sits inside the bar, so it can never cover the search field. */}
       {open && (
         <nav ref={menu} className="mz-drop max-h-[70vh] overflow-y-auto overscroll-contain bg-white px-4 pb-4 text-cream shadow-2xl md:hidden" aria-label="Mobile">
-          {[['/deals', 'Deals: all discounts'], ['/quran', 'Quran: read and listen'], ['/hadith', 'Hadith: read and listen'], ['/live', 'Live TV'], ['/movies', 'Movies & Series: trailers, cast, calendar'], ['/songs', 'Songs: search and play music'], ['/tools', 'Free tools: Zakat, Linux, calculators'], ['/search', 'Search movies, tools, TV, Quran, blog'], ['/reviews', 'Customer reviews'], ['/products', 'All products'], ...categories.map((c) => [`/category/${c.slug}`, c.name]), ['/account', 'My account and orders'], ['/workers', 'Earn: Worker program'], ['/wishlist', 'Wishlist'], ['/track', 'Track order'], ['/reels', 'Reels: watch and shop'], ['/blog', 'Shopping blog'], ['/how-to-order', 'How to order'], ['/about', 'About'], ['/contact', 'Support']].map(([href, label]) => (
+          {[['/deals', 'Deals: all discounts'], ['/products', 'All products'], ['/quran', 'Quran: read and listen'], ['/hadith', 'Hadith: read and listen'], ['/songs', 'Songs: search and play music'], ['/tools', 'Free tools: Zakat, Linux, calculators'], ['/search', 'Search products, tools, Quran, blog'], ['/reviews', 'Customer reviews'], ...categories.map((c) => [`/category/${c.slug}`, c.name]), ['/account', 'My account and orders'], ['/workers', 'Earn: Worker program'], ['/wishlist', 'Wishlist'], ['/track', 'Track order'], ['/reels', 'Reels: watch and shop'], ['/blog', 'Shopping blog'], ['/how-to-order', 'How to order'], ['/about', 'About'], ['/contact', 'Support']].map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)} className={`block border-b border-line py-3.5 text-base transition active:scale-[0.99] ${path === href ? 'font-bold text-gold' : ''}`}>{label}</Link>
           ))}
           <div className="pt-4"><InstallButton full /></div>

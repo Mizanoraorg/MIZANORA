@@ -323,7 +323,7 @@ export default function AssistantPanel({ cfg, open, initialQuery, onClose }) {
     setAdded((a) => ({ ...a, [`deal:${d.slug}`]: true }));
   };
 
-  const chips = [slug ? 'Is ka rate kam karo' : 'Sab se sasti deals dikhao', 'Rs 1000 se kam cheezein', 'Asaan Lang kya hai?', 'Live TV kaise dekhein?', 'Koi mazedar paheli sunao', 'Delivery kaise hoti hai?'];
+  const chips = [slug ? 'Is ka rate kam karo' : 'Sab se sasti deals dikhao', 'Rs 1000 se kam cheezein', 'Asaan Lang kya hai?', 'New Year ki deals kya hain?', 'Koi mazedar paheli sunao', 'Delivery kaise hoti hai?'];
   if (!open) return null;
 
   const status = listening ? 'Sun rahi hoon... boliye'

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Archive, CheckCircle2, Database, ShieldAlert } from 'lucide-react';
 import { authClient } from '@/lib/firebase-client';
 
-const editor = { livetv: '/admin/tv', movies: '/admin/movies', 'movie-servers': '/admin/play-servers', deals: '/admin/deals', 'app-music': '/admin/music', 'reel-music': '/admin/music', theme: '/admin/ai', banners: '/admin/banners', reels: '/admin/reels' };
+const editor = { deals: '/admin/deals', 'app-music': '/admin/music', 'reel-music': '/admin/music', theme: '/admin/ai', banners: '/admin/banners', reels: '/admin/reels' };
 const when = (ms) => ms ? new Date(ms).toLocaleString() : '—';
 
 export default function ArchiveData() {
@@ -42,7 +42,7 @@ export default function ArchiveData() {
       </div>
       <div className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950">
         <p className="flex items-center gap-2 font-extrabold"><ShieldAlert size={17} /> Important: repository PUBLIC hai</p>
-        <p className="mt-1">Sirf public settings archive karein. Stream/panel passwords, signed URLs, API keys, KYC, orders, users, coupons, customer data, security logs aur live control state ko Git history mein kabhi commit na karein. Migration secret-like URLs ko reject karti hai. Archive se restore GitHub history se ho sakta hai, lekin secrets history se delete karna mushkil hota hai.</p>
+        <p className="mt-1">Sirf public settings archive karein. Signed URLs, API keys, KYC, orders, users, coupons, customer data, security logs aur live control state ko Git history mein kabhi commit na karein. Migration secret-like URLs ko reject karti hai. Archive se restore GitHub history se ho sakta hai, lekin secrets history se delete karna mushkil hota hai.</p>
       </div>
       <div className="card flex flex-wrap items-center justify-between gap-2 !p-3 text-sm">
         <p>GitHub: <b>{state?.github?.ready ? `${state.github.repo} / ${state.github.branch}` : 'GITHUB_TOKEN / GITHUB_REPO not configured'}</b></p>
@@ -81,7 +81,7 @@ export default function ArchiveData() {
       <div className="card space-y-2 text-sm text-dim">
         <h2 className="font-extrabold text-cream">Products aur private data</h2>
         <p>Products ki bari tadaad pehle se <code>data/catalog</code> mein hai; live count aur exact archive count <Link className="underline" href="/admin/archive">Archive status</Link> par dekhein. Jo live duplicates hain unko sirf <Link className="underline" href="/admin/archive">Admin → Archive</Link> ki deployed-part verification ke baad clear karein. Counts deploy par badal sakte hain — status wahan se check karein. Customer orders, payments, coupons, KYC aur secrets ko public repo mein migrate nahi kiya jata; inhein private Firebase/RTDB ya dedicated private store mein hi rakhein.</p>
-        <p>Live Quran control, stream keys, ad keys/stats aur visitor/security telemetry real-time/private hain; inhein static file banana unsafe ya stale hoga. Unka use separately limited/cached rakha gaya hai.</p>
+        <p>Live Quran control, ad keys/stats aur visitor/security telemetry real-time/private hain; inhein static file banana unsafe ya stale hoga. Unka use separately limited/cached rakha gaya hai.</p>
       </div>
     </div>
   );

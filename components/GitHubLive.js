@@ -1,6 +1,6 @@
 import { ExternalLink, GitFork, Github, GitCommitHorizontal, Star, ArrowRight, Code2, Users } from 'lucide-react';
 import LiveBadge from './LiveBadge';
-import { SyncedAgo } from './LiveStrip';
+import SyncedAgo from './SyncedAgo';
 import { githubBadges, langColor } from '@/lib/githubRepos';
 import { formatCount, timeAgo } from '@/lib/liveBadges';
 
@@ -114,3 +114,4 @@ export default function GitHubLive({ data, limit = 6, compact = false, title = '
     </section>
   );
 }
+

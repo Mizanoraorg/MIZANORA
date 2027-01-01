@@ -5,12 +5,12 @@
 # MIZANORA
 
 **Shop Smart. Shop Halal.** Pakistan ka online store — cash on delivery, WhatsApp support,
-Quran & Hadith live channel, reels aur free tools.
+Quran, Hadith, songs, reels aur free tools — Live TV aur Movies system ab nahi hai (v62).
 
 <img src="public/brand/readme/hero.svg" alt="MIZANORA — animated banner: logo, typing line, live channel screen" width="100%" />
 
 <a href="https://mizanora.vercel.app"><img alt="Live site" src="https://img.shields.io/website?url=https%3A%2F%2Fmizanora.vercel.app&label=mizanora.vercel.app&style=for-the-badge&up_message=live&up_color=0b6b45&down_message=down&down_color=b42318"></a>
-<a href="https://mizanora.vercel.app/live-channel"><img alt="Live channel" src="https://img.shields.io/badge/Live%20now-Quran%20%26%20Hadith-e5484d?style=for-the-badge&logo=livechat&logoColor=white"></a>
+<a href="https://mizanora.vercel.app/quran"><img alt="Quran & Hadith" src="https://img.shields.io/badge/Quran%20%26%20Hadith-e5484d?style=for-the-badge&logo=livechat&logoColor=white"></a>
 <a href="https://mizanora.vercel.app/api/github"><img alt="GitHub live feed" src="https://img.shields.io/badge/GitHub-live%20feed-0b6b45?style=for-the-badge&logo=github"></a>
 
 <img src="public/brand/readme/live.svg" alt="Mizanora live channel — NOW PLAYING with a pulsing LIVE dot, changing titles and a moving progress bar" width="100%" />
@@ -36,10 +36,16 @@ Quran & Hadith live channel, reels aur free tools.
 
 ---
 
+## v62 — Product-first + Happy New Year
+
+Live TV aur Movies ka poora system hata diya gaya; products aur deals ko mazedaar aur fast banaya gaya; 30 Dec – 3 Jan PKT par New Year countdown, festive hero aur canvas fireworks chalti hain. Details: [UPGRADE-v62.md](UPGRADE-v62.md).
+
+---
+
 Next.js 15 (App Router) + Tailwind + Firebase + Meta Pixel/CAPI + installable PWA. See [SETUP.md](SETUP.md) and [data, security and deployment operations](docs/DATA-SECURITY-OPERATIONS.md) before migrating live Firestore data or publishing Firebase rules.
 Checks without installing: `node scripts/check.js` (syntax and imports).
 
-**Live:** <https://mizanora.vercel.app> · **Live channel:** <https://mizanora.vercel.app/live-channel> ·
+**Live:** <https://mizanora.vercel.app> · **Quran:** <https://mizanora.vercel.app/quran> ·
 **GitHub feed:** <https://mizanora.vercel.app/api/github> · **Ads embed:** [README-ADS.md](README-ADS.md)
 
 ---

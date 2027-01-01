@@ -43,7 +43,7 @@ It also runs an **Xtream Codes v2.9** server: sign in with Google or Gmail and y
 
 The channel line-up is organised the way a Pakistani viewer would arrange it: **Pakistan → Islamic → Drama & Entertainment → News → Movies & Sports**, and there is an IMDb-indexed cinema and series hub.
 
-If you want that same line-up inside Mizanora Live TV, you can: Admin → Live TV accepts an M3U link, an M3U file, or an Xtream Codes login, and the channels appear on [/live](/live).
+BarakatWave TV is a separate project; Mizanora itself is now focused on shopping, the Quran, Hadith, songs and free tools.
 
 ## SIRAVEX, in a little more detail
 

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
   if (!posts.length) return { robots: { index: false, follow: true } };
   return pageMeta({
     title: `${NAME} — writer & founder of Mizanora (all articles)`,
-    description: `Every guide written by ${NAME}, the developer from Kasur who built Mizanora: online shopping, movies and IMDb, the Songs player, Quran tools, SEO and how the store is engineered. ${posts.length} articles.`,
+    description: `Every guide written by ${NAME}, the developer from Kasur who built Mizanora: online shopping, the Songs player, Quran tools, SEO and how the store is engineered. ${posts.length} articles.`,
     path: `/blog/author/${authorSlug(name)}`,
   });
 }
@@ -60,7 +60,7 @@ export default async function AuthorPage({ params }) {
 
       <PageHead
         title={`${NAME} — likhne wala aur Mizanora ka baanī`}
-        intro={`Yahan un tamam guides ki fehrist hai jo ${NAME} ne likhin — shopping, movies, songs, Quran tools aur website engineering.`}
+        intro={`Yahan un tamam guides ki fehrist hai jo ${NAME} ne likhin — shopping, songs, Quran tools aur website engineering.`}
         crumbs={[['/', 'Home'], ['/blog', 'Blog'], [null, NAME]]}
       />
 

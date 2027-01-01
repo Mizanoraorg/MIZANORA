@@ -10,7 +10,7 @@ import { useMusic } from '@/components/MusicProvider';
 //
 // v54 had its own <audio> here, which meant the music stopped the moment you opened another page.
 // The audio now lives in MusicProvider (root layout), so pressing play once keeps the song going
-// while the visitor browses movies, the Quran or the shop. This component is search + cards only;
+// while the visitor browses the Quran or the shop. This component is search + cards only;
 // the controls are the global mini player.
 export default function SongBrowser({ initialSongs = [], topics = [], initialQuery = '' }) {
   const music = useMusic();

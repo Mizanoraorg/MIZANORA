@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 //
 // Now a single <audio> lives in the root layout (it never unmounts), and every screen is just a set
 // of buttons that talk to it. That is what "background play" actually means on the web: the sound
-// keeps going while the visitor browses the shop, the Quran, a movie page — and on Android/iOS the
+// keeps going while the visitor browses the shop, the Quran, your cart — and on Android/iOS the
 // lock-screen controls work too, through the Media Session API.
 //
 // The source chain is the v56 one: our own resolver (/api/songs/audio/<id>), then the byte proxy,

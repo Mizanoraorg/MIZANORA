@@ -14,7 +14,7 @@ Agar aap ko aik bohat specific brand, colour ya model chahiye, bara marketplace 
 
 - **Ek jagah shopping aur help:** product pages, [size guide](/size-guide), [order tracking](/track) aur [support](/contact) website par milte hain.
 - **Urdu aur Roman Urdu:** Noor ko type ya voice se sawal kar sakte hain jab assistant enabled ho. General AI answers ke liye working AI connection chahiye; jawab ko bhi verify karein.
-- **Extra tools:** [calculators](/tools), [Quran](/quran), [Hadith](/hadith), guides aur configured hone par [Live TV](/live) aik hi site par hain. Agar yeh cheezein aap istemal karte hain to yeh combination convenient ho sakta hai.
+- **Extra tools:** [calculators](/tools), [Quran](/quran), [Hadith](/hadith) aur guides aik hi site par hain. Agar yeh cheezein aap istemal karte hain to yeh combination convenient ho sakta hai.
 - **Workers programme:** jo log sharing ya reselling samajhna chahte hain wo [worker programme](/workers) ki current conditions dekh sakte hain. Earning guaranteed nahi hoti.
 
 ## 3. Sirf product price nahi, total bill dekhein

@@ -39,7 +39,7 @@ export async function POST(req) {
       try { liveMatches = revisionOf(await liveSetting(kind)) === revisionOf(deployed.data); }
       catch (e) { liveError = e.message; }
       return json({ ok: true, kind, deployed: true, repoMatches, liveMatches, liveError,
-        count: Array.isArray(deployed.data) ? deployed.data.length : Array.isArray(deployed.data.channels) ? deployed.data.channels.length : Array.isArray(deployed.data.customMovies) ? deployed.data.customMovies.length : 1,
+        count: Array.isArray(deployed.data) ? deployed.data.length : 1,
         message: repoMatches ? 'The deployed file matches the current GitHub copy. Public reads now use this file and not Firestore.' : 'GitHub has a newer/different setting; wait for the next deployment.' });
     }
     if (action === 'capture') {

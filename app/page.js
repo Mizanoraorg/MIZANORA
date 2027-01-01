@@ -21,6 +21,8 @@ import AskAssistant from '@/components/AskAssistant';
 import { getPublicAssistant } from '@/lib/assistantPublic';
 import Reveal from '@/components/Reveal';
 import SeasonHero from '@/components/SeasonHero';
+import NewYearHero from '@/components/NewYearHero';
+import { newYearState } from '@/lib/newyear';
 import DailyReminder from '@/components/DailyReminder';
 import IslamicFeed from '@/components/IslamicFeed';
 import { getFeedPosts } from '@/lib/feedPosts';
@@ -32,17 +34,12 @@ import { DEPARTMENTS } from '@/lib/departments';
 import JsonLd from '@/components/JsonLd';
 import ForYouShelf from '@/components/ForYouShelf';
 import HomeHub from '@/components/HomeHub';
-import MoviesStrip from '@/components/MoviesStrip';
 import MarketFeed from '@/components/MarketFeed';
 import AdsInject from '@/components/AdsInject';
-import LiveStrip from '@/components/LiveStrip';
-import { buildFeed } from '@/lib/marketFeed';
-import { ISLAMIC_ITEMS } from '@/lib/islamic';
 import { TOOLS } from '@/lib/tools';
-import { channelSlugs } from '@/lib/liveTv';
-import { getTvConfig } from '@/lib/liveTvServer';
+import { ISLAMIC_ITEMS } from '@/lib/islamic';
+import { buildFeed } from '@/lib/marketFeed';
 import { getMuaazImages } from '@/lib/imagesServer';
-import { getChannelConfig } from '@/lib/liveChannelServer';
 import { SOCIAL_ICONS } from '@/components/Icons';
 // v61: the home page shows live products — value from lib/cachePolicy.js (ISR write budget; see the comment there).
 export const revalidate = 86400; // 1 day — ISR write budget, see lib/cachePolicy.js
@@ -85,10 +82,9 @@ export default async function Home() {
   // A shop can keep EVERY product in those files (CSV import -> data/catalog) and still fill this home page,
   // with no Firestore writes and no Firestore reads for visitors.
   // These reads are independent. Starting them together avoids a chain of cold Firebase/cache waits.
-  const [all, banners, reels, categories, totalCount, reelMusic, feedPosts, tv, chCfg, muaazImgs, assistant, themeMode] = await Promise.all([
+  const [all, banners, reels, categories, totalCount, reelMusic, feedPosts, muaazImgs, assistant, themeMode] = await Promise.all([
     getShopAll(), getBanners(), getReels(), getCategories(), getTotalCount(), getReelMusic(), getFeedPosts(),
-    getTvConfig().catch(() => null), getChannelConfig().catch(() => null), getMuaazImages().catch(() => []),
-    getPublicAssistant(), getThemeMode(),
+    getMuaazImages().catch(() => []), getPublicAssistant(), getThemeMode(),
   ]);
   const byPrice = (a, b) => a.price - b.price;
   const deals = all.filter((p) => discountPct(p.price, p.comparePrice) > 0)
@@ -104,17 +100,12 @@ export default async function Home() {
     .filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i).sort(byPrice).slice(0, 8);
   // A spread of 100k+ prices can exceed JavaScript's argument limit and crash the home page.
   const cheapest = inStockAll.length ? inStockAll.reduce((min, p) => Math.min(min, p.price), Infinity) : 0;
+  const ny = newYearState();
   const season = seasonFor(new Date(), themeMode);
   const seasonPicks = season ? all.filter((p) => matchesSeason(p, season)).slice(0, 6) : [];
   const posts = getPosts().slice(0, 4);
-  // The mixed feed: products + Islamic posts + live channels + tools (changes every day, same all day)
-  const activeTvCount = tv?.enabled ? tv.channels.reduce((n, c) => n + (c.off ? 0 : 1), 0) : 0;
-  // Only a small preview ever crosses the LiveStrip client boundary. Sending the full
-  // 100k-channel TV config to a one-line banner would explode the RSC/HTML payload.
-  const tvPreview = tv?.enabled ? tv.channels.slice(0, 80) : [];
-  const tvSlugs = channelSlugs(tvPreview);
-  const tvItems = tvPreview.map((c, i) => ({ ...c, slug: tvSlugs[i] })).filter((c) => !c.off);
-  const feed = buildFeed({ products: all.slice(0, 80), islamic: [...feedPosts, ...ISLAMIC_ITEMS], channels: tvItems, tools: TOOLS, images: muaazImgs, day: Math.floor((Date.now() + 5 * 3600000) / 86400000), max: 24 });
+  // The mixed feed: products + Islamic posts + tools (changes every day, same all day).
+  const feed = buildFeed({ products: all.slice(0, 80), islamic: [...feedPosts, ...ISLAMIC_ITEMS], tools: TOOLS, images: muaazImgs, day: Math.floor((Date.now() + 5 * 3600000) / 86400000), max: 24 });
   const socials = SITE.social.filter((s) => s.url);
   const delivery = SITE.shippingFee > 0 ? `Delivery ${formatPKR(SITE.shippingFee)}` : 'Free delivery';
 
@@ -131,24 +122,18 @@ export default async function Home() {
 
   return (
     <>
+      <NewYearHero dealCount={deals.length} />
       <SeasonHero hasPicks={seasonPicks.length > 0} mode={themeMode} />
       <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-4 sm:pt-4">
         <BannerCarousel banners={banners.length > 0 ? banners : DEFAULT_SLIDES} />
         {/* v31: the shop can run its own ads (key=self). Nothing shows unless the admin switches it on. */}
         <AdsInject slots={['auto']} />
-        <LiveStrip
-          channel={chCfg}
-          initialAt={Date.now()}
-          variant="home"
-          tv={tv && tv.enabled ? { count: activeTvCount, channels: tvItems.slice(0, 14).map((c) => ({ name: c.name, slug: c.slug, group: c.group })) } : null}
-        />
         <h1 className="sr-only">Mizanora: online shopping market in Pakistan with cash on delivery</h1>
       </div>
 
       <ReorderBanner />
       <SignInStrip />
-      <HomeHub tv={tv} />
-      <Suspense fallback={null}><MoviesStrip /></Suspense>
+      <HomeHub />
 
       <section className="mx-auto max-w-7xl px-3 pt-4 sm:px-4" aria-label="Why shop with us">
         <ul className="no-sb flex gap-2.5 overflow-x-auto lg:grid lg:grid-cols-4">
@@ -199,7 +184,7 @@ export default async function Home() {
 
       {season && <Shelf id="season" anchor="season-picks" title={season.picksTitle} href="/products" products={seasonPicks} tone={season.tone} />}
 
-      <Shelf id="deals" title="Hot deals" href="/deals" products={deals} priorityFirst tone="bg-red-50 p-3 sm:p-4" />
+      <Shelf id="deals" title={ny.active ? `New Year ${ny.year} deals: sab se sasti` : 'Hot deals'} href="/deals" products={deals} priorityFirst tone="bg-red-50 p-3 sm:p-4" />
 
       {trend.length > 0 && (
         <Reveal><section className="mx-auto max-w-7xl px-3 pt-8 sm:px-4" aria-labelledby="trend">
