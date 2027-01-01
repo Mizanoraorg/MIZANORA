@@ -21,7 +21,7 @@ export const config = {
   matcher: [
     // Pages, APIs and anything without a file extension. _next, images, icons and the offline
     // shell are excluded up front so recovery does not depend on middleware or the blocklist.
-    '/((?!_next/|icons/|img/|brand/|fonts/|_vercel/|favicon\\.ico|apple-icon\\.png|icon\\.png|sw\\.js|service-worker\\.js|offline\\.html|manifest\\.webmanifest|robots\\.txt|ads\\.txt).*)',
+    '/((?!_next/|icons/|img/|brand/|fonts/|_vercel/|favicon\\.ico|apple-icon\\.png|icon\\.png|sw\\.js|service-worker\\.js|offline\\.html|manifest\\.webmanifest|robots\\.txt|ads\\.txt|sitemap\\.xml|sitemap/|blog/feed\\.xml).*)',
   ],
 };
 

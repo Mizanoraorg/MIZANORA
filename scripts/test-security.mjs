@@ -18,7 +18,7 @@ import { limitRequest } from '../lib/requestRate.js';
 
 // The standalone recovery shell and worker must not invoke middleware or depend on RTDB.
 const { unstable_doesMiddlewareMatch } = createRequire(import.meta.url)('next/experimental/testing/server');
-for (const url of ['/offline.html', '/sw.js', '/_next/static/example.js']) {
+for (const url of ['/offline.html', '/sw.js', '/_next/static/example.js', '/sitemap.xml', '/sitemap/blog.xml', '/blog/feed.xml', '/robots.txt']) {
   assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, `${url} bypasses middleware`);
 }
 for (const url of ['/products', '/api/orders']) {

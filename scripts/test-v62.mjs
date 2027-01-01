@@ -37,7 +37,7 @@ for (const surf of ['components/Header.js', 'components/Footer.js', 'components/
 }
 ok('no navigation, home, search or sitemap surface points at Live TV or Movies');
 
-assert.match(read('app/robots.js'), /sitemap: \[absUrl\('\/sitemap\.xml'\)\]/, 'robots lists only the core product sitemap');
+assert.match(read('app/robots.js'), /absUrl\('\/sitemap\.xml'\)/, 'robots lists the sitemap index');
 assert.doesNotMatch(read('app/globals.css'), /mztv-|mz-live-strip/, 'dead player and live-bar CSS is gone');
 const pkg = JSON.parse(read('package.json'));
 assert.equal(pkg.dependencies.dashjs, undefined, 'dash.js was only used by the removed TV/movie players');
