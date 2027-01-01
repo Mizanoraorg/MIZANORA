@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { Tv, Wrench, ArrowRight } from 'lucide-react';
+import { Wrench, ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import FeedFilter from '@/components/FeedFilter';
 import { KIND_COLOR, KIND_LABEL } from '@/lib/islamic';
 
-// The home "Mizanora Feed": products, Islamic posts, live TV channels and free tools in one scrolling feed (see lib/marketFeed.js).
+// The home "Mizanora Feed": products, Islamic posts, free tools and founder photos in one scrolling feed (see lib/marketFeed.js).
 // Server markup, except the small tab bar. Cards sit in CSS columns so tall and short cards fit together like a social feed.
 export default function MarketFeed({ feed }) {
   if (!feed || !feed.length) return null;
@@ -26,16 +26,6 @@ export default function MarketFeed({ feed }) {
                 <p className="mt-2 text-xs font-semibold text-faint">{item.ref}</p>
                 <Link href="/islamic" className="mt-2 inline-block text-xs font-bold text-gold">Aur Islami posts</Link>
               </article>
-            )}
-            {kind === 'tv' && (
-              <Link href={`/live/${item.slug}`} prefetch={false} className="block overflow-hidden rounded-2xl bg-gradient-to-br from-[#7f1111] to-[#2a0707] p-4 text-white transition hover:-translate-y-0.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />LIVE</span>
-                <div className="mt-3 flex items-center gap-3">
-                  {item.logo ? <img src={item.logo} alt="" className="h-12 w-12 shrink-0 rounded-xl bg-white object-contain p-0.5" loading="lazy" referrerPolicy="no-referrer" /> : <Tv size={28} className="shrink-0 text-[#F5B83D]" aria-hidden="true" />}
-                  <div className="min-w-0"><p className="line-clamp-2 font-extrabold leading-tight">{item.name}</p><p className="text-xs text-white/65">{item.group || 'Live channel'}</p></div>
-                </div>
-                <span className="mt-3 inline-block rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-[#7f1111]">Abhi dekhein</span>
-              </Link>
             )}
             {kind === 'tool' && (
               <Link href={`/tools/${item.slug}`} className="block rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-gold">

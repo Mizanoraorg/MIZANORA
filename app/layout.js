@@ -24,6 +24,8 @@ import PwaRegister from '@/components/PwaRegister';
 import MetaPixel from '@/components/MetaPixel';
 import JsonLd from '@/components/JsonLd';
 import SeasonFX from '@/components/SeasonFX';
+import NewYearFX from '@/components/NewYearFX';
+import NewYearRibbon from '@/components/NewYearRibbon';
 import { getThemeMode } from '@/lib/themeServer';
 import { seasonFor } from '@/lib/season';
 import BackToTop from '@/components/BackToTop';
@@ -136,6 +138,7 @@ export default async function RootLayout({ children }) {
         <MusicProvider>
         <CartProvider>
           <InstallProvider>
+            <NewYearRibbon />
             <AnnouncementBar mode={themeMode} />
             <Header categories={categories} music={music} />
             {/* The footer and the floating buttons sit INSIDE main: on /admin the whole main area belongs to the admin panel, so
@@ -154,6 +157,7 @@ export default async function RootLayout({ children }) {
             <BottomNav />
             <InstallBanner />
             <SeasonFX mode={themeMode} />
+            <NewYearFX />
             <BackToTop />
             <CardEvents />
             <AppFeel />

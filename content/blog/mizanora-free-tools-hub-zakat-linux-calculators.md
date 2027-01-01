@@ -26,4 +26,4 @@ Mizanora ab sirf dukaan nahi. [Tools](/tools) page par **34 free tools** hain jo
 
 ## Search
 
-Site search mein [Search](/search) page par tools, Live TV channels, Quran, Hadith aur guides sab ek saath milte hain. Live channels ke liye [Live TV](/live) kholein.
+Site search mein [Search](/search) page par tools, Quran, Hadith aur guides sab ek saath milte hain.

@@ -8,7 +8,6 @@ import { PageHead } from '@/components/Prose';
 import JsonLd from '@/components/JsonLd';
 import AdsInject from '@/components/AdsInject';
 import ProductAds from '@/components/ProductAds';
-import MoviesStrip from '@/components/MoviesStrip';
 
 // v61: STATIC page (blog posts live in content/, they change with a deploy). No `revalidate` on purpose: every regeneration is an ISR
 // write (Hobby: 200K / 30 days) plus a full origin transfer. Rebuilt on deploy.
@@ -82,14 +81,6 @@ export default async function BlogPost({ params }) {
         ))}</div>
         <p className="mt-4 text-sm"><Link href={`/blog/category/${p.category}`} className="font-semibold text-gold underline underline-offset-4">Every {catLabel} guide →</Link></p>
       </article>
-      <Suspense fallback={null}>
-        <MoviesStrip
-          compact
-          count={6}
-          title="Trending Movies, Dramas & Official Trailers"
-          subtitle="Explore cast profiles, release dates and free legal classic films on Mizanora."
-        />
-      </Suspense>
       <Suspense fallback={null}>
         <ProductAds seed={`blog-${p.slug}`} title="Shop Featured Deals on Mizanora" note="Cash on Delivery across Pakistan" />
       </Suspense>

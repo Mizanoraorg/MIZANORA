@@ -71,9 +71,6 @@ export default async function SongsPage({ searchParams }) {
           <div className="mt-4 flex flex-wrap gap-2 text-[0.72rem] font-bold">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1"><Music2 size={12} /> Urdu · Hindi · Punjabi</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1"><Radio size={12} /> 320kbps jahan available</span>
-            <Link href="/live" className="inline-flex items-center gap-1 rounded-full bg-[#F5B83D] px-3 py-1 text-[#2B1B00]">
-              Live TV <ArrowRight size={12} />
-            </Link>
           </div>
         </div>
       </section>

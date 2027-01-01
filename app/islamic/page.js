@@ -25,7 +25,7 @@ export default async function IslamicPage() {
             <p className="mt-1 text-lg font-extrabold">Quran ki live tilawat, ahadees aur ads — 24/7 channel</p>
             <p className="mt-1 text-sm text-white/85">Channel ki screen par Mizanora logo, LIVE badge aur Pakistan ka chalta hua waqt. Live m3u8 stream bhi available hai.</p>
           </div>
-          <Link href="/live-channel" className="rounded-full bg-[#F2C766] px-5 py-2.5 text-sm font-extrabold text-[#1d1600]">Channel dekhein →</Link>
+          <Link href="/quran" className="rounded-full bg-[#F2C766] px-5 py-2.5 text-sm font-extrabold text-[#1d1600]">Quran padhein →</Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {all.map((x) => (

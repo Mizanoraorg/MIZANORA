@@ -3,7 +3,7 @@ title: "Songs jo chalte hain: mirror, proxy aur fallback ka poora system"
 slug: mizanora-songs-player-how-it-works
 description: Mizanora par gaane kaise play hote hain — music mirrors, /api/songs/audio proxy, fresh token, teen-step fallback aur honest error screen. Isi liye "song play nahi ho raha" ka masla jarr se theek hota hai.
 date: 2026-11-06
-category: movies-and-series
+category: technology
 tags: mizanora, songs, music, jiosaavn, api, proxy, player
 image: /img/muaaz/muaaz-iqbal-04.jpg
 ---
@@ -84,4 +84,4 @@ Music third-party catalogue se aata hai, is liye 100% uptime ki guarantee koi na
 na Spotify de sakta hai. Farq yeh hai ke fail hone par system **kya** karta hai. Mizanora mein
 woh rasta hai: naya token, proxy, mirror race, aur honest error.
 
-Aage padhein: [Mizanora movies system](/blog/mizanora-movies-imdb-player-explained) · [Songs section](/songs) · [sab articles](/blog/author/muaaz-iqbal).
+Aage padhein: [Free tools](/tools) · [Songs section](/songs) · [sab articles](/blog/author/muaaz-iqbal).

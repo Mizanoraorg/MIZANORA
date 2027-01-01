@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import {
-  Bot, Boxes, Clapperboard, Tv, Flame, MoonStar, Sparkles, Clock, ImageOff, Image, Images, LayoutDashboard, LogOut, Menu, Megaphone, Music4, Package, Plug, Power,
-  Radio, Search, ShoppingBag, Star, TicketPercent, Upload, Users, Video, FileSpreadsheet, Archive, X, Server, Activity, ShieldAlert,
+  Bot, Boxes, Flame, MoonStar, Sparkles, Clock, ImageOff, Image, Images, LayoutDashboard, LogOut, Menu, Megaphone, Music4, Package, Plug, Power,
+  Search, ShoppingBag, Star, TicketPercent, Upload, Users, Video, FileSpreadsheet, Archive, X, Activity, ShieldAlert,
 } from 'lucide-react';
 import { authClient } from '@/lib/firebase-client';
 import { adminHit } from '@/lib/adminSearch';
@@ -21,11 +21,7 @@ export const ADMIN_MENU = [
     items: [
       { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, hint: 'Visitors, sales, orders, funnel' },
       { href: '/admin/traffic', label: 'Traffic & IP', icon: Activity, hint: 'Countries, cities, masked IPs, 100k/day goal', tag: 'NEW' },
-      { href: '/admin/live-channel', label: 'Live Channel', icon: Radio, hint: 'Quran + Hadith live m3u8, ads, YouTube cast', tag: 'NEW' },
       { href: '/admin/studio', label: 'Studio', icon: Sparkles, hint: 'Animations and your own CSS/JS/HTML', tag: 'NEW' },
-      { href: '/admin/tv', label: 'Live TV', icon: Tv, hint: 'M3U channels + product ads', tag: 'NEW' },
-      { href: '/admin/movies', label: 'Movies & Series', icon: Clapperboard, hint: 'Trailers, cast, calendar & legal films', tag: 'NEW' },
-      { href: '/admin/play-servers', label: 'Play Servers', icon: Server, hint: 'Movie sources: add, edit, delete, order', tag: 'NEW' },
       { href: '/admin/songs', label: 'Songs', icon: Music4, hint: 'Music mirrors, live search, sitemap entry', tag: 'NEW' },
       { href: '/admin/quran', label: 'Quran session', icon: MoonStar, hint: 'Recitation + ayat at set times', tag: 'NEW' },
       { href: '/admin/deals', label: 'Deals page', icon: Flame, hint: 'One-link /deals settings', tag: 'NEW' },
@@ -35,7 +31,7 @@ export const ADMIN_MENU = [
   {
     title: 'Catalogue',
     items: [
-      { href: '/admin/data', label: 'Archive settings', icon: Archive, hint: 'Live TV, movies, play servers and public settings → repo files', tag: 'NEW' },
+      { href: '/admin/data', label: 'Archive settings', icon: Archive, hint: 'Public settings and product data → repo files', tag: 'NEW' },
       { href: '/admin/catalogue', label: 'Catalogue (files)', icon: Boxes, hint: 'Zero-Firebase shop: edit archived products in the files', tag: 'NEW' },
       { href: '/admin/products', label: 'Products', icon: Package, hint: 'Add, edit, search live + archived products' },
       { href: '/admin/import', label: 'Import CSV', icon: Upload, hint: 'Supplier CSV into Firestore or the archive', tag: 'CSV' },

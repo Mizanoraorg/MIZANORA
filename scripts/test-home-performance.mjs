@@ -1,23 +1,30 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { stripModel } from '../lib/liveBadges.js';
 import { loadLayoutData } from '../lib/layoutData.js';
 import { lowestPriced } from '../lib/homeShelves.js';
 import { createPrefetchBudget } from '../lib/prefetchBudget.js';
+import { buildFeed } from '../lib/marketFeed.js';
 
 const page = readFileSync('app/page.js', 'utf8');
 const hub = readFileSync('components/HomeHub.js', 'utf8');
-const live = readFileSync('app/live/page.js', 'utf8');
-assert.match(live, /channels: list\.slice\(0, 14\)/, 'live banner must not serialize the whole channel list');
-assert.match(live, /<LiveTvPlayer cfg=\{cfg\}/, 'the full channel list remains available to the player');
 assert.match(page, /categories\.slice\(0, 6\)/, 'home category shelves are bounded');
 assert.match(page, /max: 24/, 'mixed feed stays compact');
-assert.match(page, /tvItems\.slice\(0, 14\)/, 'TV client boundary receives a small preview');
-assert.match(hub, /chans\.length >= 18/, 'home hub creates only 18 TV link objects');
-const preview = Array.from({ length: 14 }, (_, i) => ({ name: `Channel ${i}`, slug: `channel-${i}` }));
-const b = stripModel({ tv: { count: 100000, channels: preview } });
-assert.equal(b.tvCount, 100000, 'the badge shows the full channel count');
-assert.equal(b.channels.length, 14, 'no full TV catalogue is sent to the banner');
+assert.doesNotMatch(page, /getTvConfig|getChannelConfig|LiveStrip|MoviesStrip|channelSlugs/, 'no Live TV or Movies data on the home page');
+assert.doesNotMatch(hub, /\/live|\/movies|Live TV|Movies/, 'the home hub is product-first, with no TV or movie doors');
+assert.doesNotMatch(page, /Math\.min\(\.\.\./, 'large catalogues must not overflow the argument stack');
+
+// The mixed feed has products, islamic posts, tools and founder photos — no TV channels.
+const feed = buildFeed({
+  products: Array.from({ length: 20 }, (_, i) => ({ id: i, name: `Product ${i}`, price: 100 + i })),
+  islamic: [{ ref: 'a' }],
+  tools: [{ slug: 'zakat-calculator' }],
+  images: [{ url: '/img/a.jpg' }],
+  day: 1,
+  max: 24,
+});
+assert.ok(feed.length > 0 && feed.length <= 24, 'feed respects max');
+assert.ok(!feed.some((x) => x.kind === 'tv'), 'no TV cards in the feed');
+assert.ok(feed.some((x) => x.kind === 'product'), 'products dominate the feed');
 
 // The bounded selection must produce the same stable order as the old filter/sort/slice.
 const products = Array.from({ length: 5000 }, (_, i) => ({ id: i, price: (i * 37) % 31, category: i % 3 }));
@@ -29,10 +36,9 @@ for (const category of [0, 1, 2, 10]) {
   }
 }
 assert.deepEqual(lowestPriced(products, () => true, 0), []);
-assert.doesNotMatch(page, /Math\.min\(\.\.\./, 'large catalogues must not overflow the argument stack');
 
 // Hover/touch prefetch is useful, but an accidental sweep over products must not trigger
-// unbounded on-demand page generation. Exhausting the budget does not affect the links.
+// unbounded on-demand page generation.
 let clock = 0;
 let network = {};
 const prefetched = [];
@@ -48,7 +54,7 @@ assert.equal(prefetch('/product/data-saver'), false, 'data-saver disables specul
 network = { effectiveType: '2g' };
 assert.equal(prefetch('/product/slow'), false, 'very slow connections skip speculative requests');
 network = { effectiveType: '4g' };
-assert.equal(prefetch('/product/fast'), true);
+assert.equal(prefetch('/product/fast'), true, 'good connections allow prefetch');
 assert.match(readFileSync('components/CardEvents.js', 'utf8'), /createPrefetchBudget/, 'product cards use the budget');
 let attempts = 0;
 const retry = createPrefetchBudget(() => { attempts += 1; if (attempts === 1) throw new Error('failed'); });
@@ -85,4 +91,4 @@ for (const status of [{ mode: 'down', features: {} }, { mode: 'saver', features:
   assert.equal(assistantReads, 0);
   assert.equal(result.assistant.enabled, false);
 }
-console.log('Home performance: bounded shelves/feed and prefetches, parallel layout reads and 100k-channel preview payload OK.');
+console.log('Home performance: bounded shelves/feed, prefetch budget and parallel layout reads OK.');

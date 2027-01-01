@@ -37,7 +37,7 @@ Yeh cheez bachon ko padhane aur hifz revise karne ke liye kaam ki hai: aankh aur
 
 - [Sehri/Iftar countdown](/islamic) — apne shehar ke hisaab se.
 - [Daily Ayah](/islamic) aur [Hadith reader](/hadith) — roz ka chhota amal.
-- **Live Quran channel** — [Live TV](/live) section mein tilawat ka channel.
+- **Quran recitation** — [Quran](/quran) page par ayah-by-ayah tilawat suniye.
 
 ## Phone par behtar tajurba
 
