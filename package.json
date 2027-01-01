@@ -1,6 +1,6 @@
 {
   "name": "mizanora-store",
-  "version": "64.0.0",
+  "version": "65.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,9 +8,10 @@
     "build:offline": "NEXT_FONT_GOOGLE_MOCKED_RESPONSES=$PWD/scripts/google-fonts-mock.js next build",
     "start": "next start",
     "check": "node scripts/check.js && node scripts/typecheck.js",
-    "test": "node scripts/test-import.mjs && node scripts/test-voice.mjs && node scripts/test-music.mjs && node scripts/test-app-music.mjs && node scripts/test-search.mjs && node scripts/test-worker-prices.mjs && node scripts/test-v20.mjs && node scripts/test-v21.mjs && node scripts/test-v23.mjs && node scripts/test-v31.mjs && node scripts/test-v34.mjs && node scripts/test-v35.mjs && node scripts/test-v36.mjs && node scripts/test-ads.mjs && node scripts/test-v32-player.mjs && node --experimental-loader ./scripts/test-v30-loader.mjs ./scripts/test-v30-api.mjs && node scripts/test-v62.mjs && npm run test:v63 && npm run test:snapshots && npm run test:security && npm run test:security-integration && npm run test:deal-security && npm run test:home-performance && npm run test:service-worker && npm run test:songs-performance && npm run test:revalidation",
+    "test": "node scripts/test-import.mjs && node scripts/test-voice.mjs && node scripts/test-music.mjs && node scripts/test-app-music.mjs && node scripts/test-search.mjs && node scripts/test-worker-prices.mjs && node scripts/test-v20.mjs && node scripts/test-v21.mjs && node scripts/test-v23.mjs && node scripts/test-v31.mjs && node scripts/test-v34.mjs && node scripts/test-v35.mjs && node scripts/test-v36.mjs && node scripts/test-ads.mjs && node scripts/test-v32-player.mjs && node --experimental-loader ./scripts/test-v30-loader.mjs ./scripts/test-v30-api.mjs && node scripts/test-v62.mjs && npm run test:v63 && npm run test:v65 && npm run test:snapshots && npm run test:security && npm run test:security-integration && npm run test:deal-security && npm run test:home-performance && npm run test:service-worker && npm run test:songs-performance && npm run test:revalidation",
     "test:v62": "node scripts/test-v62.mjs",
     "test:v63": "NEXT_PUBLIC_FIREBASE_API_KEY=test-key NEXT_PUBLIC_FIREBASE_PROJECT_ID=test-project GITHUB_TOKEN=test-token GITHUB_REPO=org/repo MIZANORA_TIMEOUT_SCALE=0.02 node --experimental-loader ./scripts/test-v63-loader.mjs ./scripts/test-v63.mjs",
+    "test:v65": "MIZANORA_TIMEOUT_SCALE=0.02 node --experimental-loader ./scripts/test-v65-loader.mjs ./scripts/test-v65.mjs",
     "test:snapshots": "node --experimental-loader ./scripts/test-snapshot-loader.mjs ./scripts/test-snapshots.mjs",
     "test:security": "node scripts/test-safe-fetch.mjs",
     "test:security-integration": "node --experimental-loader ./scripts/test-security-loader.mjs ./scripts/test-security.mjs",

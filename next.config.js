@@ -21,6 +21,9 @@ const nextConfig = {
     '/category/{:slug*}': ['./data/catalog/**/*'],
     '/product/{:slug*}': ['./data/catalog/**/*'],
     '/sitemaps/{:path*}': ['./data/catalog/**/*', './data/snap/**/*', './data/*.json', './data/*.txt'],
+    // v65: the split sitemap index generates /sitemap/[__metadata_id__]/route; the archive child
+    // reads data/catalog/*.json, so those files must travel with this function on Vercel.
+    '/sitemap/{:path*}': ['./data/catalog/**/*', './data/snap/**/*', './data/*.json', './data/*.txt'],
     '/api/{:path*}': ['./data/snap/**/*', './data/*.json'],
   },
   images: {
