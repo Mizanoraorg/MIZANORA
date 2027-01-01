@@ -9,6 +9,7 @@ const mocks = {
     export const getCategories = () => Promise.reject(new Error('Firestore offline'));`,
   '@/lib/catalogQuery': `export const allCards = () => Promise.reject(new Error('Archive offline'));`,
   '@/lib/imagesServer': `export const getMuaazImages = () => new Promise(() => {});`, // never settles
+  '@/lib/songsServer': `export const getSongsForSitemap = () => Promise.reject(new Error('Songs mirror offline'));`,
   '@/lib/config': `export const SITE = { url: 'https://mizanora.vercel.app', name: 'Mizanora', description: 'Shop', whatsapp: '923062015326', email: 'hello@example.com', social: [] };
     export const absUrl = (p) => 'https://mizanora.vercel.app' + (String(p || '/').startsWith('/') ? p : '/' + p);`,
 };

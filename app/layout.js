@@ -51,6 +51,8 @@ import AppMusic from '@/components/AppMusic';
 import QuranSession from '@/components/QuranSession';
 import SiteFx from '@/components/SiteFx';
 import SiteInject from '@/components/SiteInject';
+import MizanflixPromo from '@/components/MizanflixPromo';
+import MotionPolish from '@/components/MotionPolish';
 import { getQuranConfig } from '@/lib/quranServer';
 import { getInject } from '@/lib/injectServer';
 import { loadLayoutData } from '@/lib/layoutData';
@@ -133,6 +135,7 @@ export default async function RootLayout({ children }) {
         <SiteGate down={down} hours={status.hours} maintenance={<><Maintenance reason={status.reason} backAt={status.backAt} /><QuranSession cfg={closedQuran} /></>} closed={<><ClosedShop hours={status.hours} /><QuranSession cfg={closedQuran} /></>}>
         <SplashScreen />
         <RouteProgress />
+        <MotionPolish />
         <AppMusic music={music} />
         <AuthProvider>
         <MusicProvider>
@@ -146,6 +149,8 @@ export default async function RootLayout({ children }) {
             <SiteInject items={inject.items} slot="top" />
             <main id="main">
               {children}
+              {/* v66: Mizanflix promo ribbon on every public page (movies/series stay on mizanflix.vercel.app). */}
+              <HideOnAdmin><MizanflixPromo /></HideOnAdmin>
               <HideOnAdmin><Footer categories={categories} /></HideOnAdmin>
               <HideOnAdmin><WhatsAppFab /></HideOnAdmin>
             </main>
