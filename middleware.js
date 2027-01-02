@@ -16,12 +16,34 @@ import { blockedIp, logSecurityEvent, securityIp, securityReady } from './lib/se
 // can act on. Static assets and file extensions are skipped by the matcher itself instead of being
 // filtered inside the function (a skipped request costs nothing), and the blocklist answer is cached
 // per instance for longer, so one preview tab cannot cause one database read per request.
+// v68 — POSITIVE MATCHER (usage fix).
+//
+// On Vercel, middleware runs BEFORE the CDN cache. Any request matching the matcher becomes a
+// Function invocation and its answer is billed as "Fast Origin Transfer" — even when the page is
+// a 100% static, ISR-cached HTML file. With a catch-all matcher, every public page view, every
+// telemetry heartbeat and every analytics beacon loaded firebase-admin, checked the blocklist,
+// and pulled cached HTML out through a Function. That is what drove Fluid Active CPU to 7h49m/4h
+// and Fast Origin Transfer to 11.89 GB/10 GB on the Hobby plan.
+//
+// A blocklist cannot protect public, read-only content that is already on the CDN anyway — that
+// content costs ~0 to serve. What it MUST protect is anything a visitor can act on: orders,
+// admin, account, uploads, revalidation, worker payouts, plus sensitive-path probes. Those paths
+// now form an explicit positive list; public pages and cached read-only APIs never invoke
+// middleware, so Vercel serves them straight from the edge.
 export const runtime = 'nodejs';
 export const config = {
   matcher: [
-    // Pages, APIs and anything without a file extension. _next, images, icons and the offline
-    // shell are excluded up front so recovery does not depend on middleware or the blocklist.
-    '/((?!_next/|icons/|img/|brand/|fonts/|_vercel/|favicon\\.ico|apple-icon\\.png|icon\\.png|sw\\.js|service-worker\\.js|offline\\.html|manifest\\.webmanifest|robots\\.txt|ads\\.txt|sitemap\\.xml|sitemap/|blog/feed\\.xml).*)',
+    '/admin/:path*',
+    '/api/admin/:path*',
+    '/api/orders/:path*',
+    '/api/track/:path*',
+    '/api/coupon/:path*',
+    '/api/account/:path*',
+    '/api/worker/:path*',
+    '/api/upload/:path*',
+    '/api/import-image/:path*',
+    '/api/revalidate/:path*',
+    '/.env', '/.env/:path*', '/wp-admin/:path*', '/wp-login.php', '/phpmyadmin/:path*', '/cgi-bin/:path*',
   ],
 };
 

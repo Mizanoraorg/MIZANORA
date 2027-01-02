@@ -38,7 +38,9 @@ async function current() {
 
 export async function GET() {
   const state = await current();
-  return NextResponse.json({ ok: true, state }, { headers: { 'Cache-Control': 'no-store' } });
+  // v68: live recitation position tolerates 10 s of edge staleness; caching at the CDN means
+  // many visitors sharing a region hit one Function instead of one Function per page load.
+  return NextResponse.json({ ok: true, state }, { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30' } });
 }
 
 export async function POST(req) {

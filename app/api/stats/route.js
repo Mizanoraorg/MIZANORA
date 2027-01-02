@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'; // never freeze build-time 'setup' state
 //
 // Deliberately NOT exposed: individual presence records, visitor ids, order contents, searches
 // that could contain personal words (those stay in the admin dashboard only).
-const json = (b, s = 200) => NextResponse.json(b, { status: s, headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
+const json = (b, s = 200) => NextResponse.json(b, { status: s, headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } });
 
 const top = (map, n = 10) => Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => ({ k, v }));
 const addInto = (acc, o) => { for (const [k, v] of Object.entries(o || {})) acc[k] = (acc[k] || 0) + (Number(v) || 0); };
@@ -24,32 +24,40 @@ export async function GET() {
     return json({ ok: false, setup: true, online: 0, today: { views: 0, uv: 0 }, series: [], topPages: [], devices: [], sources: [] });
   }
   try {
+    // v68: FIVE bounded RTDB reads instead of 57 (14 days x 4 buckets + presence).
+    // orderByKey().startAt(firstDay) keeps each read limited to the last 14 days.
     const ref = (p) => adminRtdb().ref(p).get();
+    const since = (p, firstDay) => adminRtdb().ref(p).orderByKey().startAt(firstDay).get();
     const days = Array.from({ length: 14 }, (_, i) => dayKey(Date.now() - (13 - i) * 864e5));
+    const daySet = new Set(days);
 
-    const [dd, pg, dev, src] = await Promise.all([
-      Promise.all(days.map((d) => ref(`stats/d/${d}`))),
-      Promise.all(days.map((d) => ref(`stats/pg/${d}`))),
-      Promise.all(days.map((d) => ref(`stats/dev/${d}`))),
-      Promise.all(days.map((d) => ref(`stats/src/${d}`))),
+    const [dd, pg, dev, src, p] = await Promise.all([
+      since('stats/d', days[0]),
+      since('stats/pg', days[0]),
+      since('stats/dev', days[0]),
+      since('stats/src', days[0]),
+      ref('presence'),
     ]);
     const v = (snap) => snap.val() || {};
+    const onlyDays = (snap) => Object.fromEntries(Object.entries(v(snap)).filter(([k]) => daySet.has(k)));
 
-    const series = days.map((d, i) => ({ d, views: Number(v(dd[i]).views) || 0, uv: Number(v(dd[i]).uv) || 0 }));
+    const ddMap = onlyDays(dd);
+    const series = days.map((d) => ({ d, views: Number(ddMap[d]?.views) || 0, uv: Number(ddMap[d]?.uv) || 0 }));
     const pages = {};
     const devices = {};
     const sources = {};
-    pg.forEach((s) => addInto(pages, v(s)));
-    dev.forEach((s) => addInto(devices, v(s)));
-    src.forEach((s) => addInto(sources, v(s)));
+    for (const day of days) {
+      addInto(pages, v(pg)[day]);
+      addInto(devices, v(dev)[day]);
+      addInto(sources, v(src)[day]);
+    }
 
-    // "on the site now" - count presence records touched in the last two minutes, never return them
+    // "on the site now" - presence heartbeats now arrive every 3 minutes, so a 6-minute window.
     let online = 0;
     try {
       const now = Date.now();
-      const p = await ref('presence');
-      const val = p.val() || {};
-      online = Object.values(val).filter((x) => x && now - (Number(x.t) || 0) < 120e3).length;
+      const val = v(p);
+      online = Object.values(val).filter((x) => x && now - (Number(x.t) || 0) < 360e3).length;
     } catch { online = 0; }
 
     const today = series[series.length - 1] || { views: 0, uv: 0 };

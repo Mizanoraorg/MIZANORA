@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react';
 import { Radio } from 'lucide-react';
 
-// v37: the public numbers, drawn as graphs. Refreshes only while visible, every five minutes and shows a live
-// dot while people are on the site. Everything here is a total - see /api/stats for the promise.
+// v37: the public numbers, drawn as graphs. v68: refreshes every 15 minutes (matching the
+// /api/stats CDN cache) instead of every 5 + on every tab focus, so an open stats tab cannot
+// keep invoking a Function. Everything here is a total - see /api/stats for the promise.
 
 const nf = new Intl.NumberFormat('en-PK');
 
@@ -38,10 +39,8 @@ export default function PublicStats() {
       } catch (e) { if (alive) setErr('Could not load the numbers.'); }
     };
     load();
-    const onFocus = () => { if (document.visibilityState === 'visible') load(); };
-    document.addEventListener('visibilitychange', onFocus);
-    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 300000);
-    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', onFocus); };
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 900000);
+    return () => { alive = false; clearInterval(t); };
   }, []);
 
   if (err) return <p className="rounded-2xl border border-line bg-surface p-6 text-dim">{err}</p>;
@@ -71,7 +70,7 @@ export default function PublicStats() {
             On the site now
           </p>
           <p className="mt-1 font-display text-4xl font-extrabold text-gold">{nf.format(online)}</p>
-          <p className="text-xs text-faint">{online ? <><Radio size={10} className="inline" /> recently active, refreshed every five minutes</> : 'no recent visitors'}</p>
+          <p className="text-xs text-faint">{online ? <><Radio size={10} className="inline" /> recently active, refreshed every fifteen minutes</> : 'no recent visitors'}</p>
         </div>
         <div className="card !p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-dim">Page views today</p>
