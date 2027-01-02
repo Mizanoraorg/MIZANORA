@@ -18,10 +18,16 @@ import { limitRequest } from '../lib/requestRate.js';
 
 // The standalone recovery shell and worker must not invoke middleware or depend on RTDB.
 const { unstable_doesMiddlewareMatch } = createRequire(import.meta.url)('next/experimental/testing/server');
-for (const url of ['/offline.html', '/sw.js', '/_next/static/example.js', '/sitemap.xml', '/sitemap/blog.xml', '/blog/feed.xml', '/robots.txt']) {
-  assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, `${url} bypasses middleware`);
+// v68: public, CDN-cached pages and high-frequency public APIs must NOT invoke middleware;
+// state-changing / privileged APIs must stay behind the blocklist.
+for (const url of [
+  '/offline.html', '/sw.js', '/_next/static/example.js', '/sitemap.xml', '/sitemap/blog.xml',
+  '/blog/feed.xml', '/robots.txt', '/', '/products', '/product/example', '/blog/guide',
+  '/api/telemetry', '/api/analytics/collect', '/api/stats', '/api/img', '/api/browse',
+]) {
+  assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), false, `${url} is served straight from the CDN`);
 }
-for (const url of ['/products', '/api/orders']) {
+for (const url of ['/admin/dashboard', '/api/orders', '/api/admin/security', '/api/revalidate', '/api/worker/payout']) {
   assert.equal(unstable_doesMiddlewareMatch({ config: middlewareConfig, url }), true, `${url} stays protected`);
 }
 

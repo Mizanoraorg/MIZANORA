@@ -20,11 +20,13 @@ const nextConfig = {
     '/api/products/{:path*}': ['./data/catalog/**/*'],
     '/category/{:slug*}': ['./data/catalog/**/*'],
     '/product/{:slug*}': ['./data/catalog/**/*'],
-    '/sitemaps/{:path*}': ['./data/catalog/**/*', './data/snap/**/*', './data/*.json', './data/*.txt'],
     // v65: the split sitemap index generates /sitemap/[__metadata_id__]/route; the archive child
     // reads data/catalog/*.json, so those files must travel with this function on Vercel.
     '/sitemap/{:path*}': ['./data/catalog/**/*', './data/snap/**/*', './data/*.json', './data/*.txt'],
-    '/api/{:path*}': ['./data/snap/**/*', './data/*.json'],
+    // v68: the old catch-all '/api/{:path*}' copied data/snap (676 KB) + data/*.json into EVERY
+    // API function, including /api/telemetry and /api/analytics/collect that never touch disk.
+    // That bloated ~60 cold-start bundles (Fluid Active CPU) and deployment storage for nothing.
+    // The stale '/sitemaps/{:path*}' entry pointed at a route removed in v62.
   },
   images: {
     // v21: photos load straight from their own host by default. The Vercel optimizer has a monthly limit on source images; when it is
